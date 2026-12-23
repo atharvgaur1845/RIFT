@@ -1,0 +1,416 @@
+{
+ "quads": {
+  "n": 6000,
+  "swaps": {
+   "accumulate / overwrite": [
+    2000,
+    0.3333
+   ],
+   "forward / reverse": [
+    2000,
+    0.3333
+   ],
+   "add / sub": [
+    386,
+    0.0643
+   ],
+   "mul / sub": [
+    368,
+    0.0613
+   ],
+   "min / mul": [
+    288,
+    0.048
+   ],
+   "max / mul": [
+    265,
+    0.0442
+   ],
+   "absdiff / min": [
+    260,
+    0.0433
+   ],
+   "absdiff / add": [
+    159,
+    0.0265
+   ],
+   "add / max": [
+    145,
+    0.0242
+   ],
+   "max / sub": [
+    129,
+    0.0215
+   ]
+  },
+  "directions": {
+   "reverse -> forward": [
+    1013,
+    0.1688
+   ],
+   "overwrite -> accumulate": [
+    1003,
+    0.1672
+   ],
+   "accumulate -> overwrite": [
+    997,
+    0.1662
+   ],
+   "forward -> reverse": [
+    987,
+    0.1645
+   ],
+   "sub -> add": [
+    196,
+    0.0327
+   ],
+   "sub -> mul": [
+    193,
+    0.0322
+   ],
+   "add -> sub": [
+    190,
+    0.0317
+   ],
+   "mul -> sub": [
+    175,
+    0.0292
+   ],
+   "min -> mul": [
+    146,
+    0.0243
+   ],
+   "mul -> min": [
+    142,
+    0.0237
+   ],
+   "absdiff -> min": [
+    141,
+    0.0235
+   ],
+   "mul -> max": [
+    139,
+    0.0232
+   ],
+   "max -> mul": [
+    126,
+    0.021
+   ],
+   "min -> absdiff": [
+    119,
+    0.0198
+   ],
+   "absdiff -> add": [
+    83,
+    0.0138
+   ],
+   "add -> max": [
+    78,
+    0.013
+   ],
+   "add -> absdiff": [
+    76,
+    0.0127
+   ],
+   "sub -> max": [
+    74,
+    0.0123
+   ],
+   "max -> add": [
+    67,
+    0.0112
+   ],
+   "max -> sub": [
+    55,
+    0.0092
+   ]
+  },
+  "symbol_position": {
+   "2": [
+    716,
+    0.358
+   ],
+   "0": [
+    646,
+    0.323
+   ],
+   "1": [
+    638,
+    0.319
+   ]
+  },
+  "duplicates": 0,
+  "families_in_split": 11,
+  "by_kind": {
+   "operator": {
+    "rule_systems": 156,
+    "families": 10,
+    "largest_family_share": 0.1425
+   },
+   "write": {
+    "rule_systems": 168,
+    "families": 11,
+    "largest_family_share": 0.164
+   },
+   "order": {
+    "rule_systems": 168,
+    "families": 11,
+    "largest_family_share": 0.1805
+   }
+  },
+  "target": {
+   "1": [
+    1532,
+    0.2553
+   ],
+   "2": [
+    1528,
+    0.2547
+   ],
+   "0": [
+    1491,
+    0.2485
+   ],
+   "3": [
+    1449,
+    0.2415
+   ]
+  },
+  "goal": {
+   "0": [
+    715,
+    0.1192
+   ],
+   "9": [
+    705,
+    0.1175
+   ],
+   "8": [
+    677,
+    0.1128
+   ],
+   "7": [
+    599,
+    0.0998
+   ],
+   "1": [
+    592,
+    0.0987
+   ],
+   "6": [
+    585,
+    0.0975
+   ],
+   "5": [
+    551,
+    0.0918
+   ],
+   "2": [
+    543,
+    0.0905
+   ],
+   "4": [
+    524,
+    0.0873
+   ],
+   "3": [
+    509,
+    0.0848
+   ]
+  },
+  "true_gap_abs": {
+   "1": [
+    3561,
+    0.2968
+   ],
+   "2": [
+    3195,
+    0.2662
+   ],
+   "3": [
+    1778,
+    0.1482
+   ],
+   "4": [
+    1528,
+    0.1273
+   ],
+   "5": [
+    846,
+    0.0705
+   ],
+   "6": [
+    640,
+    0.0533
+   ],
+   "7": [
+    253,
+    0.0211
+   ],
+   "8": [
+    146,
+    0.0122
+   ],
+   "9": [
+    53,
+    0.0044
+   ]
+  }
+ },
+ "train": {
+  "rule_systems": 608,
+  "families": 39,
+  "primitive_share": {
+   "add": 0.1842,
+   "sub": 0.2039,
+   "mul": 0.1645,
+   "max": 0.1447,
+   "min": 0.1579,
+   "absdiff": 0.1447
+  },
+  "natural_kind_share": {
+   "operator": 0.5011,
+   "write": 0.2492,
+   "order": 0.2497
+  },
+  "swaps": {
+   "absdiff / add": {
+    "share": 0.0347,
+    "reversal_of_untied": 0.1957
+   },
+   "absdiff / max": {
+    "share": 0.0212,
+    "reversal_of_untied": 0.1733
+   },
+   "absdiff / min": {
+    "share": 0.0286,
+    "reversal_of_untied": 0.1889
+   },
+   "absdiff / mul": {
+    "share": 0.0252,
+    "reversal_of_untied": 0.176
+   },
+   "absdiff / sub": {
+    "share": 0.0344,
+    "reversal_of_untied": 0.1021
+   },
+   "accumulate / overwrite": {
+    "share": 0.2492,
+    "reversal_of_untied": 0.4373
+   },
+   "add / max": {
+    "share": 0.0309,
+    "reversal_of_untied": 0.1881
+   },
+   "add / min": {
+    "share": 0.0342,
+    "reversal_of_untied": 0.2096
+   },
+   "add / mul": {
+    "share": 0.0341,
+    "reversal_of_untied": 0.1958
+   },
+   "add / sub": {
+    "share": 0.0477,
+    "reversal_of_untied": 0.2087
+   },
+   "forward / reverse": {
+    "share": 0.2497,
+    "reversal_of_untied": 0.3044
+   },
+   "max / min": {
+    "share": 0.0316,
+    "reversal_of_untied": 0.1431
+   },
+   "max / mul": {
+    "share": 0.0298,
+    "reversal_of_untied": 0.159
+   },
+   "max / sub": {
+    "share": 0.036,
+    "reversal_of_untied": 0.1761
+   },
+   "min / mul": {
+    "share": 0.0339,
+    "reversal_of_untied": 0.1632
+   },
+   "min / sub": {
+    "share": 0.0355,
+    "reversal_of_untied": 0.1994
+   },
+   "mul / sub": {
+    "share": 0.0434,
+    "reversal_of_untied": 0.1899
+   }
+  },
+  "missing_operator_swaps": []
+ },
+ "test": {
+  "rule_systems": 168,
+  "families": 11,
+  "primitive_share": {
+   "add": 0.1429,
+   "sub": 0.0952,
+   "mul": 0.1905,
+   "max": 0.119,
+   "min": 0.2381,
+   "absdiff": 0.2143
+  },
+  "natural_kind_share": {
+   "operator": 0.1517,
+   "write": 0.4232,
+   "order": 0.4251
+  },
+  "swaps": {
+   "absdiff / add": {
+    "share": 0.0112,
+    "reversal_of_untied": 0.1974
+   },
+   "absdiff / min": {
+    "share": 0.0221,
+    "reversal_of_untied": 0.1727
+   },
+   "accumulate / overwrite": {
+    "share": 0.4232,
+    "reversal_of_untied": 0.434
+   },
+   "add / max": {
+    "share": 0.0112,
+    "reversal_of_untied": 0.1741
+   },
+   "add / sub": {
+    "share": 0.0251,
+    "reversal_of_untied": 0.2118
+   },
+   "forward / reverse": {
+    "share": 0.4251,
+    "reversal_of_untied": 0.293
+   },
+   "max / mul": {
+    "share": 0.0241,
+    "reversal_of_untied": 0.1596
+   },
+   "max / sub": {
+    "share": 0.0112,
+    "reversal_of_untied": 0.1834
+   },
+   "min / mul": {
+    "share": 0.0229,
+    "reversal_of_untied": 0.1595
+   },
+   "mul / sub": {
+    "share": 0.024,
+    "reversal_of_untied": 0.1933
+   }
+  },
+  "missing_operator_swaps": [
+   "absdiff / max",
+   "absdiff / mul",
+   "absdiff / sub",
+   "add / min",
+   "add / mul",
+   "max / min",
+   "min / sub"
+  ]
+ }
+}

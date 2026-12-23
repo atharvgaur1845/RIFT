@@ -1,0 +1,24 @@
+/home/atharv/Desktop/projects/RIFT_Rule-Intervention_Forecasting_for_Consequence-Aware_Reasoning/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+E3 2 1000 0.5331 37.4
+E3 2 2000 0.2476 72.2
+E3 2 3000 0.1501 107.1
+E3 2 4000 0.1084 141.9
+E3 2 5000 0.0567 176.8
+E3 2 6000 0.0133 211.8
+E3 2 7000 0.0016 246.7
+E3 2 8000 0.0003 281.4
+{
+ "iid_state_acc": 0.80745,
+ "comp_state_acc": 0.816525,
+ "comp_pair_acc": 0.9442883895131086,
+ "comp_regret": 0.1288,
+ "comp_random_regret": 1.5796,
+ "quad_both_by_kind": {
+  "operator": 0.817,
+  "write": 0.8805,
+  "order": 0.833
+ },
+ "quad_both": 0.8435,
+ "quad_side_acc": 0.9159166666666667
+}
