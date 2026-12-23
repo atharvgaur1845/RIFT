@@ -17,6 +17,7 @@
 | 2026-12-23 | Note: identical E1 runs differ by about 1 point of IID accuracy (87.3% and 86.3%) | GPU training is not bitwise reproducible; data generation is |
 | 2026-12-23 | **KILL F1.** Move to F3, the pretrained LLM diagnostic | E4 − E2 = −2.6 points (−4.4 to −0.8), below the 5-point threshold. See `RESULTS_FALSIFICATION.md` |
 | 2026-12-23 | Report results by dependency depth from now on | Audit of E1: errors track depth, not neglected rules; seen and held-out rules are equally hard. See `AUDIT_E1.md` |
+| 2026-12-24 | Serial pilot: A2 and A4 pass the filter, A3 fails. Do not run the confirmatory test at 4 statements; build a harder setting first | A4 is at 100%, so no larger gain can be measured. Twice the blocks alone gives +20.4 points. See `SERIAL_COMPUTATION.md` |
 
 ## Open
 

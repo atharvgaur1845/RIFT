@@ -1,0 +1,59 @@
+{
+ "n": 40000,
+ "rules_shared_train_val": 0,
+ "operator_families_shared_train_val": 0,
+ "executor_agrees_with_oracle": true,
+ "answer_unchanged_by_shuffled_rule": 0.05885,
+ "state_program_pairs_seen_in_training": {
+  "1": 0,
+  "2": 0,
+  "3": 0
+ },
+ "runs": {
+  "A1d-s1": {
+   "acc": 0.9859,
+   "shuffled_rule_vs_original_answer": 0.05845,
+   "shuffled_rule_vs_its_own_answer": 0.985875
+  },
+  "A3-s1": {
+   "acc": 0.979275,
+   "shuffled_rule_vs_original_answer": 0.0581,
+   "shuffled_rule_vs_its_own_answer": 0.97985
+  },
+  "A4-s1": {
+   "acc": 1.0,
+   "shuffled_rule_vs_original_answer": 0.05885,
+   "shuffled_rule_vs_its_own_answer": 1.0
+  },
+  "A1d-s2": {
+   "acc": 0.95905,
+   "shuffled_rule_vs_original_answer": 0.057875,
+   "shuffled_rule_vs_its_own_answer": 0.957875
+  },
+  "A3-s2": {
+   "acc": 1.0,
+   "shuffled_rule_vs_original_answer": 0.05885,
+   "shuffled_rule_vs_its_own_answer": 1.0
+  },
+  "A4-s2": {
+   "acc": 1.0,
+   "shuffled_rule_vs_original_answer": 0.05885,
+   "shuffled_rule_vs_its_own_answer": 1.0
+  },
+  "A1d-s3": {
+   "acc": 0.97045,
+   "shuffled_rule_vs_original_answer": 0.05805,
+   "shuffled_rule_vs_its_own_answer": 0.9693
+  },
+  "A3-s3": {
+   "acc": 1.0,
+   "shuffled_rule_vs_original_answer": 0.05885,
+   "shuffled_rule_vs_its_own_answer": 1.0
+  },
+  "A4-s3": {
+   "acc": 1.0,
+   "shuffled_rule_vs_original_answer": 0.05885,
+   "shuffled_rule_vs_its_own_answer": 0.999975
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"config": {"arm": "A1", "source": "E1-n1M-lr1e-3", "seed": 0, "n": 1048576, "steps": 12000, "batch": 1024, "lr": 0.001}, "params": 3176458, "train_seconds": 482.2, "deep": {"acc": 0.9295468038788838, "n": 20212}, "all": {"acc": 0.964175, "n": 40000}, "quad": 0.9695}

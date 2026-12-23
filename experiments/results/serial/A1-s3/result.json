@@ -1,0 +1,83 @@
+{
+ "config": {
+  "arm": "A1",
+  "source": "E1-s3",
+  "seed": 3,
+  "n": 262144,
+  "steps": 8000,
+  "batch": 1024,
+  "lr": 0.001
+ },
+ "train_seconds": 278.5,
+ "params": 3176458,
+ "data_digest": "434283cf12f3fdca",
+ "metrics": {
+  "deep_state_acc": {
+   "acc": 0.6949337027508411,
+   "n": 20212
+  },
+  "state_acc": {
+   "acc": 0.829525,
+   "n": 40000
+  },
+  "by_depth": {
+   "1": {
+    "acc": 1.0,
+    "n": 2669
+   },
+   "2": {
+    "acc": 0.961855248554238,
+    "n": 17119
+   },
+   "3": {
+    "acc": 0.7481776836334185,
+    "n": 16051
+   },
+   "4": {
+    "acc": 0.48954578226387885,
+    "n": 4161
+   }
+  },
+  "by_dependency": {
+   "overwrite/no raw/no waw": {
+    "acc": 1.0,
+    "n": 272
+   },
+   "overwrite/no raw/waw": {
+    "acc": 1.0,
+    "n": 1320
+   },
+   "overwrite/raw/no waw": {
+    "acc": 0.9834107498341075,
+    "n": 3014
+   },
+   "overwrite/raw/waw": {
+    "acc": 0.9757913133536151,
+    "n": 15449
+   },
+   "accumulate/no raw/no waw": {
+    "acc": 1.0,
+    "n": 283
+   },
+   "accumulate/no raw/waw": {
+    "acc": 0.970889063729347,
+    "n": 1271
+   },
+   "accumulate/raw/no waw": {
+    "acc": 0.789261744966443,
+    "n": 2980
+   },
+   "accumulate/raw/waw": {
+    "acc": 0.6281876581662449,
+    "n": 15411
+   }
+  },
+  "quad_both": 0.8558333333333333,
+  "quad_both_by_kind": {
+   "operator": 0.8335,
+   "write": 0.8825,
+   "order": 0.8515
+  },
+  "quad_both_deep": 0.7604665071770335
+ }
+}
