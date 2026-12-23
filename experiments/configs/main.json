@@ -1,0 +1,200 @@
+{
+ "baseline": "E2",
+ "validation_quad_both": {
+  "E1": 0.8868333333333334,
+  "E2": 0.9055,
+  "E4": 0.8775
+ },
+ "out": "experiments/results/main",
+ "common": {
+  "layers": 4,
+  "batch": 1024,
+  "steps": 8000,
+  "compile": true,
+  "n": 262144,
+  "lr": 0.001,
+  "split": "test"
+ },
+ "jobs": [
+  {
+   "name": "E1-s1",
+   "arm": "E1",
+   "seed": 1,
+   "weight": 0.0
+  },
+  {
+   "name": "E2-s1",
+   "arm": "E2",
+   "seed": 1,
+   "weight": 0.3
+  },
+  {
+   "name": "E4-s1",
+   "arm": "E4",
+   "seed": 1,
+   "weight": 0.3
+  },
+  {
+   "name": "E3-s1",
+   "arm": "E3",
+   "seed": 1,
+   "weight": 0.0
+  },
+  {
+   "name": "E0-s1",
+   "arm": "E0",
+   "seed": 1,
+   "weight": 0.0
+  },
+  {
+   "name": "E5-s1",
+   "arm": "E5",
+   "seed": 1,
+   "weight": 0.3
+  },
+  {
+   "name": "E1-s2",
+   "arm": "E1",
+   "seed": 2,
+   "weight": 0.0
+  },
+  {
+   "name": "E2-s2",
+   "arm": "E2",
+   "seed": 2,
+   "weight": 0.3
+  },
+  {
+   "name": "E4-s2",
+   "arm": "E4",
+   "seed": 2,
+   "weight": 0.3
+  },
+  {
+   "name": "E3-s2",
+   "arm": "E3",
+   "seed": 2,
+   "weight": 0.0
+  },
+  {
+   "name": "E0-s2",
+   "arm": "E0",
+   "seed": 2,
+   "weight": 0.0
+  },
+  {
+   "name": "E5-s2",
+   "arm": "E5",
+   "seed": 2,
+   "weight": 0.3
+  },
+  {
+   "name": "E1-s3",
+   "arm": "E1",
+   "seed": 3,
+   "weight": 0.0
+  },
+  {
+   "name": "E2-s3",
+   "arm": "E2",
+   "seed": 3,
+   "weight": 0.3
+  },
+  {
+   "name": "E4-s3",
+   "arm": "E4",
+   "seed": 3,
+   "weight": 0.3
+  },
+  {
+   "name": "E3-s3",
+   "arm": "E3",
+   "seed": 3,
+   "weight": 0.0
+  },
+  {
+   "name": "E0-s3",
+   "arm": "E0",
+   "seed": 3,
+   "weight": 0.0
+  },
+  {
+   "name": "E5-s3",
+   "arm": "E5",
+   "seed": 3,
+   "weight": 0.3
+  },
+  {
+   "name": "E1-s4",
+   "arm": "E1",
+   "seed": 4,
+   "weight": 0.0
+  },
+  {
+   "name": "E2-s4",
+   "arm": "E2",
+   "seed": 4,
+   "weight": 0.3
+  },
+  {
+   "name": "E4-s4",
+   "arm": "E4",
+   "seed": 4,
+   "weight": 0.3
+  },
+  {
+   "name": "E3-s4",
+   "arm": "E3",
+   "seed": 4,
+   "weight": 0.0
+  },
+  {
+   "name": "E0-s4",
+   "arm": "E0",
+   "seed": 4,
+   "weight": 0.0
+  },
+  {
+   "name": "E5-s4",
+   "arm": "E5",
+   "seed": 4,
+   "weight": 0.3
+  },
+  {
+   "name": "E1-s5",
+   "arm": "E1",
+   "seed": 5,
+   "weight": 0.0
+  },
+  {
+   "name": "E2-s5",
+   "arm": "E2",
+   "seed": 5,
+   "weight": 0.3
+  },
+  {
+   "name": "E4-s5",
+   "arm": "E4",
+   "seed": 5,
+   "weight": 0.3
+  },
+  {
+   "name": "E3-s5",
+   "arm": "E3",
+   "seed": 5,
+   "weight": 0.0
+  },
+  {
+   "name": "E0-s5",
+   "arm": "E0",
+   "seed": 5,
+   "weight": 0.0
+  },
+  {
+   "name": "E5-s5",
+   "arm": "E5",
+   "seed": 5,
+   "weight": 0.3
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "config": {
+  "arm": "E4",
+  "seed": 0,
+  "n": 262144,
+  "steps": 8000,
+  "batch": 1024,
+  "lr": 0.001,
+  "wd": 0.01,
+  "weight": 0.03,
+  "d": 256,
+  "layers": 4,
+  "split": "val",
+  "iid_only": false,
+  "per_kind": 2000,
+  "n_eval": 20000,
+  "compile": true,
+  "out": "experiments/results/tune/E4-w0.03"
+ },
+ "metrics": {
+  "iid_state_acc": 0.8331,
+  "comp_state_acc": 0.8423,
+  "comp_pair_acc": 0.9592716818399617,
+  "comp_regret": 0.0932,
+  "comp_random_regret": 1.601775,
+  "quad_both_by_kind": {
+   "operator": 0.834,
+   "write": 0.9005,
+   "order": 0.845
+  },
+  "quad_both": 0.8598333333333333,
+  "quad_side_acc": 0.9254166666666667
+ },
+ "log": [
+  [
+   1000,
+   0.5533,
+   38.2
+  ],
+  [
+   2000,
+   0.2826,
+   73.7
+  ],
+  [
+   3000,
+   0.1577,
+   109.4
+  ],
+  [
+   4000,
+   0.0904,
+   145.5
+  ],
+  [
+   5000,
+   0.0365,
+   181.9
+  ],
+  [
+   6000,
+   0.0101,
+   218.6
+  ],
+  [
+   7000,
+   0.001,
+   255.3
+  ],
+  [
+   8000,
+   0.0002,
+   292.1
+  ]
+ ],
+ "train_seconds": 292.1,
+ "params": 3176458,
+ "data": {
+  "digest": "6f2fcfa62ee299c9",
+  "executions": 262144,
+  "distinct_states": 65536
+ },
+ "machine": {
+  "host": "atharv-ASUS-TUF-Gaming-F15-FX507VV-FX507VV",
+  "torch": "2.16.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "git": {
+  "commit": "43096e9fcc8d776af5a6d5174dbc8047151bb6c2",
+  "dirty": false
+ }
+}
