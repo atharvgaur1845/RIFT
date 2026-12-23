@@ -35,7 +35,7 @@ Estimates come from `sbatch --test-only`, which submits nothing. They assume run
 
 ## Models already cached on sharanga
 
-Qwen2.5-3B, 7B and 14B Instruct, Qwen3-32B. The 3B and 7B models are enough for Phase 2.
+Only Qwen2.5-7B-Instruct is complete (`$SCRATCH/models`). The other Qwen folders in the Hugging Face cache are stubs without weights. RIFT downloads its own copies to `$SCRATCH/rift/models`.
 
 ## Consequence for the plan
 

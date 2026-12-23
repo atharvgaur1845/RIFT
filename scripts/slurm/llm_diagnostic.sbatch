@@ -8,6 +8,7 @@
 # Usage: sbatch -p <partition> -o $SCRATCH/rift/logs/%x-%j.out llm_diagnostic.sbatch <label>=<model path> ...
 # Smoke test first, then every model in both modes. Finished outputs are skipped, so jobs can be resubmitted.
 set -euo pipefail
+export SCRATCH="${SCRATCH:-/scratch/$USER}"  # not exported by the login shell
 R=$SCRATCH/rift
 PY=$R/envs/llm/bin/python
 OUT=$R/results/llm-v1
