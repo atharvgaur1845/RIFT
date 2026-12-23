@@ -93,3 +93,40 @@ def test_answer_parsing(text, mode, want):
 def test_value_parsing_and_holm():
     assert parse("**FINAL A:** 7\nFINAL B: c = 3\nANSWER: B", "reason")["values"] == [7, 3]
     assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+
+
+def test_runner_loads_once_and_resumes(tmp_path, monkeypatch):
+    import json, sys, types
+    from types import SimpleNamespace as NS
+    from rift.llm import run
+
+    calls = {"load": 0, "chat": 0}
+
+    class LLM:
+        def __init__(self, *a, **k):
+            calls["load"] += 1
+            assert k["enforce_eager"]
+
+        def chat(self, msgs, params, chat_template_kwargs):
+            calls["chat"] += 1
+            return [NS(outputs=[NS(text=reply, finish_reason="stop", token_ids=[1])]) for _ in msgs]
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=LLM, SamplingParams=lambda **k: k, __version__="x"))
+    src = "experiments/results/llm-v1/items.jsonl"
+    items = tmp_path / "items.jsonl"
+    items.write_text("".join(x + "\n" for x in open(src).read().splitlines()[:30]))
+    argv = ["run", "--model", "m", "--items", str(items), "--out-dir", str(tmp_path / "m"), "--smoke"]
+    monkeypatch.setattr(sys, "argv", argv)
+
+    reply = "no idea"
+    with pytest.raises(SystemExit):
+        run.main()
+    assert not (tmp_path / "m").exists()
+
+    reply = "Answer: A"
+    run.main()
+    assert calls == {"load": 2, "chat": 4}  # failed run: 1 + 1; good run: 1 + smoke and two modes
+    for mode in run.MAX_TOKENS:
+        assert len((tmp_path / "m" / f"{mode}.jsonl").read_text().splitlines()) == 30 * 5
+    run.main()  # nothing left to do
+    assert calls["load"] == 2

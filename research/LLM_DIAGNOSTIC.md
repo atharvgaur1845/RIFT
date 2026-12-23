@@ -41,3 +41,7 @@ L1 = (novel − familiar on the altered side) − (novel − familiar on the sta
 - An interpreter solves every item. This is a diagnostic of rule use, not a practical task.
 - Unparseable answers count as wrong and are reported separately, as are answers cut off by the token limit.
 - Greedy decoding, one prompt wording. A second wording is needed before any strong claim.
+
+## Log
+
+- 2026-12-23: the first cluster job failed while starting vLLM, before any model answered (torch.compile was refused access to `nvcc`). Inference now runs in eager mode, and each model is loaded once for both modes. Items, prompts, decoding settings, measures and hypotheses are unchanged.
