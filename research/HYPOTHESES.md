@@ -2,6 +2,8 @@
 
 Status: written before any model was trained. Numeric thresholds are fixed in `research/falsification.py`.
 
+**Outcome (added 2026-12-23): KILL.** See `RESULTS_FALSIFICATION.md`. The text below is unchanged.
+
 ## Hypotheses
 
 | ID | Statement | Falsified if |
