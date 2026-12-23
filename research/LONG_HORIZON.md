@@ -51,6 +51,14 @@ Run only if the pilot leaves the outcome open: at 16 statements, at least one ar
 
 The test rules were opened once, for the falsification run. These networks are new, but the project was shaped by that result, so the split is not fully untouched.
 
+## Amendment, 2026-12-24: move to the cluster
+
+Written after two pilot runs (TS and US with `rel`) had finished on the laptop and been read. The rules above are unchanged.
+
+- The remaining runs go to a CPU node on the cluster, because the laptop overheated and the GPU queues are weeks long. All confirmatory runs use the same kind of node and the same precision.
+- In the pilot, `rel` for TS and US ran on the laptop GPU and everything else on CPU. The position schemes are therefore compared across hardware. Data and batches are identical (checked by digest).
+- `scripts/slurm/horizon_cpu.sbatch` applies the pilot rules in code and starts the confirmatory runs only if they call for it.
+
 ## Not covered
 
 - Explicit instruction pointers and RIFT-Exec. They come after this result.

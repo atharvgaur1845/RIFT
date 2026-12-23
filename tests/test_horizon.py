@@ -124,3 +124,33 @@ def test_decision_rule_finds_a_planted_effect_and_no_other():
     z = np.array([-1, -0.5, 0, 0.5, 1])
     edge = mod.effect(z + 2.776445 * z.std(ddof=1) / 5**0.5)
     assert abs(edge["p"] - 0.05) < 1e-5 and abs(edge["ci"][0]) < 1e-9
+
+
+def test_pilot_rules(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+    script = Path(__file__).parents[1] / "scripts/summarise_horizon.py"
+    ask = lambda stage: subprocess.run([sys.executable, script, tmp_path, stage], capture_output=True, text=True, check=True).stdout.strip()
+
+    def put(name, a8, a16):
+        (tmp_path / name).mkdir(exist_ok=True)
+        (tmp_path / name / "result.json").write_text(json.dumps({"metrics": {"8": {"state_acc": a8}, "12": {"state_acc": a16}, "16": {"state_acc": a16}}}))
+
+    for arm, hi in (("TS", 0.99), ("US", 0.02)):
+        put(f"pilot-rel-{arm}", 0.95, hi), put(f"pilot-rand-{arm}", 0.95, 0.4)
+    assert ask("positions") == "rel"
+    put("pilot-rel-T", 0.95, 0.97), put("pilot-rel-U", 0.95, 0.01)
+    assert ask("need_lr") == "no"
+    ask("settings")
+    assert json.loads((tmp_path / "settings.json").read_text())["confirm"]  # large gap although no arm is mid-range
+    put("pilot-rel-T", 0.95, 0.02), put("pilot-rel-TS", 0.95, 0.03)
+    ask("settings")
+    assert not json.loads((tmp_path / "settings.json").read_text())["confirm"]  # everyone fails: nothing to confirm
+    put("pilot-rel-U", 0.80, 0.01)
+    assert ask("need_lr") == "yes"
+    for arm in ("U", "US", "T", "TS"):
+        put(f"pilot-rel-{arm}-lr3e-4", 0.97 if arm == "U" else 0.5, 0.01)
+    ask("settings")
+    assert json.loads((tmp_path / "settings.json").read_text())["lr"] == {"U": "3e-4", "US": "1e-3", "T": "1e-3", "TS": "1e-3"}

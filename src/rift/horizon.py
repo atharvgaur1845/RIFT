@@ -26,6 +26,11 @@ ARMS = {"U": (False, False), "US": (False, True), "T": (True, False), "TS": (Tru
 EVAL_SEEDS = {"val": 41_001, "test": 42_001}
 
 
+def autocast(dev: torch.device):
+    """bfloat16, unless RIFT_FP32=1 (processors without bfloat16 only emulate it, slowly)."""
+    return torch.autocast(dev.type, torch.bfloat16, enabled=os.environ.get("RIFT_FP32") != "1")
+
+
 class RelBlock(Block):
     """Block with an optional learned bias per head on the clipped distance between two statements."""
 
@@ -109,7 +114,7 @@ def predict(net: nn.Module, s, c, p, loops: int | None = None, batch: int = 4096
     t = lambda x: torch.from_numpy(np.ascontiguousarray(x)).long().to(dev)
     fin, mid = [], []
     for i in range(0, len(s), batch):
-        with torch.autocast(dev.type, torch.bfloat16):
+        with autocast(dev):
             a, b = net(t(s[i:i + batch]), t(c[i:i + batch]), t(p[i:i + batch]), loops)
         fin.append(a.float()); mid.append(b.argmax(-1).cpu().numpy())
     return torch.cat(fin), np.concatenate(mid)
@@ -169,7 +174,7 @@ def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, 
     warm = max(1, min(1000, steps // 10))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda i: min((i + 1) / warm, 0.5 * (1 + math.cos(math.pi * min(i / steps, 1))) + 0.01))
-    if compile_:  # one compiled block per module, reused across lengths
+    if compile_ and dev.type == "cuda":  # one compiled block per module, reused across lengths
         for b in model.blocks:
             b.compile(dynamic=True)
     # The same batches, in the same order, for every arm: one length per batch, each length once per cycle.
@@ -186,7 +191,7 @@ def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, 
             order[length] = torch.from_numpy(np.random.default_rng([seed, length, epoch]).permutation(size)).to(dev)
         used[length] += 1
         i = order[length][k * batch:(k + 1) * batch]
-        with torch.autocast(dev.type, torch.bfloat16):
+        with autocast(dev):
             loss = loss_fn(model, labels, *(x[i].long() for x in data[length]))
         opt.zero_grad(set_to_none=True)
         loss.backward()
@@ -198,7 +203,8 @@ def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, 
             if not math.isfinite(log[-1][2]):
                 raise RuntimeError("loss is not finite")
     seconds = round(time.time() - t0, 1)
-    res = {"config": {"arm": arm, "seed": seed, "positions": positions, "n": n, "steps": steps, "batch": batch, "lr": lr, "split": split},
+    res = {"config": {"arm": arm, "seed": seed, "positions": positions, "n": n, "steps": steps, "batch": batch, "lr": lr, "split": split,
+                      "device": torch.cuda.get_device_name() if dev.type == "cuda" else "cpu", "fp32": os.environ.get("RIFT_FP32") == "1"},
            "log": log, "train_seconds": seconds, "params": sum(p.numel() for p in model.parameters()),
            "data_digest": h.hexdigest()[:16], "metrics": evaluate(model, split)}
     torch.save(model.state_dict(), out / "model.pt")
