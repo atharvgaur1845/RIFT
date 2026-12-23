@@ -29,7 +29,7 @@ A small transformer (2–5M parameters), trained from scratch so that no pretrai
 E3 separates the effect of the data from the effect of the objective.
 
 - **Matched:** executed transitions, updates, architecture, tuning trials. **Reported, not matched:** distinct states and rule systems.
-- **Split:** by family, where a family is all relabellings of the same operator meanings with the same write mode and order (224 families). About 20% test, 10% validation, 70% training.
+- **Split:** by family, where a family is a set of three operator meanings under every symbol assignment, write mode and order (56 families). About 20% test, 10% validation, 70% training.
 - **Input:** the predictor sees the program after the edit, not the original program plus an edit description.
 - **Scoring:** predicted utility is the expected utility under the predicted final-state distribution. Predicted ties count as wrong.
 - **Training pairs are not selected for reversals**, so crossed arms get no extra label information.

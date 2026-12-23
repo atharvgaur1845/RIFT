@@ -29,9 +29,14 @@ def rule_ids(c: np.ndarray) -> np.ndarray:
 
 
 def family_ids(rule_id: np.ndarray) -> np.ndarray:
-    """Rule systems that differ only by relabelling operator symbols share a family."""
+    """A family is an unordered set of operator meanings (with repeats).
+
+    Relabelled symbols, both write modes and both orders stay in one family, so
+    holding a family out leaves no near-copy of it in training.
+    """
     c = clauses(rule_id)
     c[..., :3] = np.sort(c[..., :3], -1)
+    c[..., 3:] = 0
     return rule_ids(c)
 
 

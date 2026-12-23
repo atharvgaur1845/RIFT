@@ -35,7 +35,7 @@ def test_oracle_matches_both_independent_interpreters():
 def test_rule_ids_round_trip_and_families():
     ids = np.arange(N_RULES)
     assert (rule_ids(clauses(ids)) == ids).all()
-    assert len(np.unique(family_ids(ids))) == 224
+    assert len(np.unique(family_ids(ids))) == 56
 
 
 def test_splits_are_disjoint_by_family_and_cover_every_clause_value():
@@ -110,3 +110,14 @@ def test_every_arm_trains_end_to_end(arm, tmp_path):
 ])
 def test_decision_rule(args, want):
     assert decide(Result(*args)) is want
+
+
+def test_bootstrap_recovers_known_effects():
+    from rift.analysis import bootstrap
+    rng = np.random.default_rng(0)
+    kind, cluster = np.repeat(np.arange(3), 1000), rng.integers(0, 100, 3000)
+    base, better = (rng.random((5, 3000)) < p for p in (0.5, 0.6))
+    mean, low, high = bootstrap(better.astype(float) - base, kind, cluster, 1000)
+    assert low < 0.1 < high and low > 0 and high - low < 0.1
+    _, low, high = bootstrap((rng.random((5, 3000)) < 0.5).astype(float) - base, kind, cluster, 1000)
+    assert low < 0 < high

@@ -8,8 +8,9 @@
 | 2026-12-23 | Add a direct scorer as a mandatory arm | WRM argues it is at least as good as predict-then-choose |
 | 2026-12-23 | Train from scratch first, on the local GPU | Removes pretrained priors; sharanga GPU queues may take weeks |
 | 2026-12-23 | Code in sharanga home, large files in its scratch | Project owner's instruction |
+| 2026-12-23 | GO needs a gain of 5 points, interval above zero and both-correct of 50%; KILL needs an upper bound under 5 points | Fixed before training |
+| 2026-12-23 | Hold out whole sets of operator meanings, not single rule systems | Before training: the first split left validation with no write or order pairs, and relabelled copies would leak |
 
 ## Open
 
-- Thresholds in `research/falsification.py`.
 - Whether the practical claim rests on hidden clauses or on a costly oracle.

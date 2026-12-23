@@ -150,6 +150,9 @@ def make_quads(seed: int, per_kind: int, pool: np.ndarray, length: int = 4) -> Q
         u = -np.abs(v - goal[:, None, None])
         gap = u[:, 0] - u[:, 1]
         rev = gap[:, 0] * gap[:, 1] < 0
+        absent = [KINDS[k] for k, v in need.items() if v and not (g.kind == k).any()]
+        if absent:
+            raise RuntimeError(f"the rule pool has no pairs that differ in: {absent}")
         for k in need:
             i = np.flatnonzero(rev & (g.kind == k))[: need[k]]
             need[k] -= len(i)
