@@ -1,0 +1,628 @@
+{
+ "runs": [
+  "experiments/results/main/E2-s1",
+  "experiments/results/main/E2-s2",
+  "experiments/results/main/E2-s3",
+  "experiments/results/main/E2-s4",
+  "experiments/results/main/E2-s5"
+ ],
+ "n": 40000,
+ "state_acc": {
+  "0": {
+   "acc": 0.8487,
+   "seed_sd": 0.0242,
+   "n": 40000
+  }
+ },
+ "by_statements": {
+  "3": {
+   "acc": 0.9389,
+   "seed_sd": 0.0151,
+   "n": 9975
+  },
+  "4": {
+   "acc": 0.8188,
+   "seed_sd": 0.0273,
+   "n": 30025
+  }
+ },
+ "by_max_depth": {
+  "1": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 2582
+  },
+  "2": {
+   "acc": 0.9628,
+   "seed_sd": 0.0128,
+   "n": 17203
+  },
+  "3": {
+   "acc": 0.7877,
+   "seed_sd": 0.0426,
+   "n": 16080
+  },
+  "4": {
+   "acc": 0.5172,
+   "seed_sd": 0.0181,
+   "n": 4135
+  }
+ },
+ "by_write": {
+  "overwrite": {
+   "acc": 0.9721,
+   "seed_sd": 0.0023,
+   "n": 19852
+  },
+  "accumulate": {
+   "acc": 0.7272,
+   "seed_sd": 0.0483,
+   "n": 20148
+  }
+ },
+ "by_order": {
+  "forward": {
+   "acc": 0.8494,
+   "seed_sd": 0.0234,
+   "n": 19970
+  },
+  "reverse": {
+   "acc": 0.8481,
+   "seed_sd": 0.0251,
+   "n": 20030
+  }
+ },
+ "variable_acc_by_depth": {
+  "0": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 54926
+  },
+  "1": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 43354
+  },
+  "2": {
+   "acc": 0.9735,
+   "seed_sd": 0.0093,
+   "n": 37608
+  },
+  "3": {
+   "acc": 0.8078,
+   "seed_sd": 0.0391,
+   "n": 19977
+  },
+  "4": {
+   "acc": 0.5503,
+   "seed_sd": 0.0115,
+   "n": 4135
+  }
+ },
+ "variable_acc_by_depth_overwrite": {
+  "0": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 27182
+  },
+  "1": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 24140
+  },
+  "2": {
+   "acc": 0.9966,
+   "seed_sd": 0.0009,
+   "n": 18963
+  },
+  "3": {
+   "acc": 0.9742,
+   "seed_sd": 0.0036,
+   "n": 7900
+  },
+  "4": {
+   "acc": 0.7488,
+   "seed_sd": 0.0218,
+   "n": 1223
+  }
+ },
+ "variable_acc_by_depth_accumulate": {
+  "0": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 27744
+  },
+  "1": {
+   "acc": 1.0,
+   "seed_sd": 0.0,
+   "n": 19214
+  },
+  "2": {
+   "acc": 0.95,
+   "seed_sd": 0.0182,
+   "n": 18645
+  },
+  "3": {
+   "acc": 0.699,
+   "seed_sd": 0.0638,
+   "n": 12077
+  },
+  "4": {
+   "acc": 0.467,
+   "seed_sd": 0.0221,
+   "n": 2912
+  }
+ },
+ "added_error_per_use_4_statements": {
+  "add": [
+   0.0638,
+   0.0031
+  ],
+  "sub": [
+   0.053,
+   0.0079
+  ],
+  "mul": [
+   0.0483,
+   0.0067
+  ],
+  "max": [
+   0.0404,
+   0.0128
+  ],
+  "min": [
+   0.0338,
+   0.0085
+  ],
+  "absdiff": [
+   0.0423,
+   0.0056
+  ]
+ },
+ "wrong_variables_given_error": {
+  "1": [
+   27110,
+   0.8962
+  ],
+  "2": [
+   3056,
+   0.101
+  ],
+  "3": [
+   85,
+   0.0028
+  ]
+ },
+ "wrong_in_all_seeds": {
+  "observed": 0.041725,
+  "if_independent": 7.530767722463285e-05
+ },
+ "circular_distance_of_wrong_values": {
+  "2": [
+   14058,
+   0.4199
+  ],
+  "4": [
+   11593,
+   0.3463
+  ],
+  "1": [
+   4443,
+   0.1327
+  ],
+  "3": [
+   1823,
+   0.0545
+  ],
+  "5": [
+   1560,
+   0.0466
+  ]
+ },
+ "parity_correct_given_wrong_value_by_depth": {
+  "1": [
+   1.0,
+   1
+  ],
+  "2": [
+   0.7994,
+   4985
+  ],
+  "3": [
+   0.7813,
+   19194
+  ],
+  "4": [
+   0.7172,
+   9297
+  ]
+ },
+ "seen_rules_by_max_depth": {
+  "1": {
+   "acc": 0.9999,
+   "seed_sd": 0.0002,
+   "n": 2618
+  },
+  "2": {
+   "acc": 0.9569,
+   "seed_sd": 0.0122,
+   "n": 17193
+  },
+  "3": {
+   "acc": 0.7692,
+   "seed_sd": 0.0403,
+   "n": 16046
+  },
+  "4": {
+   "acc": 0.4871,
+   "seed_sd": 0.0195,
+   "n": 4143
+  }
+ },
+ "fault_match": {
+  "rule: operator misread everywhere": {
+   "observed": 0.3383,
+   "reference": 0.2697
+  },
+  "rule: write mode flipped everywhere": {
+   "observed": 0.0082,
+   "reference": 0.0073
+  },
+  "rule: order flipped": {
+   "observed": 0.0373,
+   "reference": 0.0275
+  },
+  "step: wrong operator": {
+   "observed": 0.5719,
+   "reference": 0.4695
+  },
+  "step: wrong write mode": {
+   "observed": 0.191,
+   "reference": 0.1617
+  },
+  "step: wrong source variable": {
+   "observed": 0.5614,
+   "reference": 0.4214
+  },
+  "step: skipped": {
+   "observed": 0.1931,
+   "reference": 0.1578
+  },
+  "step: read initial instead of current values": {
+   "observed": 0.181,
+   "reference": 0.1181
+  },
+  "step: neighbours executed in wrong order": {
+   "observed": 0.1463,
+   "reference": 0.0889
+  },
+  "any single wrong step value": {
+   "observed": 0.9092,
+   "reference": 0.8929
+  }
+ },
+ "errors_matching_no_named_fault": 0.19,
+ "errors_matching_no_named_fault_reference": 0.2917,
+ "errors": 30251,
+ "quads": {
+  "both": {
+   "operator": {
+    "acc": 0.8387,
+    "seed_sd": 0.0235,
+    "n": 2000
+   },
+   "write": {
+    "acc": 0.9003,
+    "seed_sd": 0.0215,
+    "n": 2000
+   },
+   "order": {
+    "acc": 0.8622,
+    "seed_sd": 0.0204,
+    "n": 2000
+   }
+  },
+  "by_swap": {
+   "absdiff / add": {
+    "acc": 0.8465,
+    "seed_sd": 0.0357,
+    "n": 159
+   },
+   "absdiff / min": {
+    "acc": 0.8738,
+    "seed_sd": 0.0311,
+    "n": 260
+   },
+   "accumulate / overwrite": {
+    "acc": 0.9003,
+    "seed_sd": 0.0215,
+    "n": 2000
+   },
+   "add / max": {
+    "acc": 0.829,
+    "seed_sd": 0.0548,
+    "n": 145
+   },
+   "add / sub": {
+    "acc": 0.8497,
+    "seed_sd": 0.0157,
+    "n": 386
+   },
+   "forward / reverse": {
+    "acc": 0.8622,
+    "seed_sd": 0.0204,
+    "n": 2000
+   },
+   "max / mul": {
+    "acc": 0.8423,
+    "seed_sd": 0.0163,
+    "n": 265
+   },
+   "max / sub": {
+    "acc": 0.8651,
+    "seed_sd": 0.0412,
+    "n": 129
+   },
+   "min / mul": {
+    "acc": 0.8229,
+    "seed_sd": 0.0204,
+    "n": 288
+   },
+   "mul / sub": {
+    "acc": 0.8033,
+    "seed_sd": 0.0305,
+    "n": 368
+   }
+  },
+  "by_direction": {
+   "absdiff -> add": {
+    "acc": 0.8313,
+    "seed_sd": 0.0482,
+    "n": 83
+   },
+   "absdiff -> min": {
+    "acc": 0.8752,
+    "seed_sd": 0.0273,
+    "n": 141
+   },
+   "accumulate -> overwrite": {
+    "acc": 0.9041,
+    "seed_sd": 0.0218,
+    "n": 997
+   },
+   "add -> absdiff": {
+    "acc": 0.8632,
+    "seed_sd": 0.0317,
+    "n": 76
+   },
+   "add -> max": {
+    "acc": 0.8,
+    "seed_sd": 0.0638,
+    "n": 78
+   },
+   "add -> sub": {
+    "acc": 0.8295,
+    "seed_sd": 0.0161,
+    "n": 190
+   },
+   "forward -> reverse": {
+    "acc": 0.8596,
+    "seed_sd": 0.0215,
+    "n": 987
+   },
+   "max -> add": {
+    "acc": 0.8627,
+    "seed_sd": 0.0453,
+    "n": 67
+   },
+   "max -> mul": {
+    "acc": 0.8397,
+    "seed_sd": 0.0227,
+    "n": 126
+   },
+   "max -> sub": {
+    "acc": 0.8618,
+    "seed_sd": 0.0598,
+    "n": 55
+   },
+   "min -> absdiff": {
+    "acc": 0.8723,
+    "seed_sd": 0.04,
+    "n": 119
+   },
+   "min -> mul": {
+    "acc": 0.8562,
+    "seed_sd": 0.0227,
+    "n": 146
+   },
+   "mul -> max": {
+    "acc": 0.8446,
+    "seed_sd": 0.0324,
+    "n": 139
+   },
+   "mul -> min": {
+    "acc": 0.7887,
+    "seed_sd": 0.0327,
+    "n": 142
+   },
+   "mul -> sub": {
+    "acc": 0.7977,
+    "seed_sd": 0.0251,
+    "n": 175
+   },
+   "overwrite -> accumulate": {
+    "acc": 0.8965,
+    "seed_sd": 0.0223,
+    "n": 1003
+   },
+   "reverse -> forward": {
+    "acc": 0.8648,
+    "seed_sd": 0.0204,
+    "n": 1013
+   },
+   "sub -> add": {
+    "acc": 0.8694,
+    "seed_sd": 0.0196,
+    "n": 196
+   },
+   "sub -> max": {
+    "acc": 0.8676,
+    "seed_sd": 0.0323,
+    "n": 74
+   },
+   "sub -> mul": {
+    "acc": 0.8083,
+    "seed_sd": 0.0363,
+    "n": 193
+   }
+  },
+  "by_deepest_target": {
+   "1": {
+    "acc": 1.0,
+    "seed_sd": 0.0,
+    "n": 641
+   },
+   "2": {
+    "acc": 0.9665,
+    "seed_sd": 0.0134,
+    "n": 2007
+   },
+   "3": {
+    "acc": 0.8263,
+    "seed_sd": 0.0373,
+    "n": 2552
+   },
+   "4": {
+    "acc": 0.641,
+    "seed_sd": 0.0109,
+    "n": 800
+   }
+  },
+  "by_deepest_target_write_kind_only": {
+   "1": {
+    "acc": 1.0,
+    "seed_sd": 0.0,
+    "n": 386
+   },
+   "2": {
+    "acc": 0.974,
+    "seed_sd": 0.013,
+    "n": 709
+   },
+   "3": {
+    "acc": 0.8297,
+    "seed_sd": 0.0382,
+    "n": 706
+   },
+   "4": {
+    "acc": 0.6945,
+    "seed_sd": 0.0409,
+    "n": 199
+   }
+  },
+  "by_smallest_true_gap": {
+   "1": {
+    "acc": 0.8557,
+    "seed_sd": 0.0187,
+    "n": 2860
+   },
+   "2": {
+    "acc": 0.8664,
+    "seed_sd": 0.0296,
+    "n": 1939
+   },
+   "3": {
+    "acc": 0.8736,
+    "seed_sd": 0.018,
+    "n": 592
+   },
+   "4": {
+    "acc": 0.9104,
+    "seed_sd": 0.0258,
+    "n": 384
+   },
+   "5": {
+    "acc": 0.9254,
+    "seed_sd": 0.0118,
+    "n": 134
+   },
+   "6": {
+    "acc": 0.9108,
+    "seed_sd": 0.0296,
+    "n": 65
+   },
+   "7": {
+    "acc": 0.975,
+    "seed_sd": 0.0342,
+    "n": 16
+   },
+   "8": {
+    "acc": 0.925,
+    "seed_sd": 0.0685,
+    "n": 8
+   },
+   "9": {
+    "acc": 1.0,
+    "seed_sd": 0.0,
+    "n": 2
+   }
+  },
+  "by_family": {
+   "add+mul+sub": {
+    "acc": 0.8395,
+    "seed_sd": 0.0209,
+    "n": 882
+   },
+   "absdiff+mul+mul": {
+    "acc": 0.843,
+    "seed_sd": 0.0254,
+    "n": 484
+   },
+   "add+mul+mul": {
+    "acc": 0.8477,
+    "seed_sd": 0.0209,
+    "n": 532
+   },
+   "absdiff+absdiff+sub": {
+    "acc": 0.8501,
+    "seed_sd": 0.0271,
+    "n": 367
+   },
+   "absdiff+absdiff+add": {
+    "acc": 0.8686,
+    "seed_sd": 0.0181,
+    "n": 446
+   },
+   "absdiff+min+mul": {
+    "acc": 0.8774,
+    "seed_sd": 0.0278,
+    "n": 817
+   },
+   "add+max+max": {
+    "acc": 0.8784,
+    "seed_sd": 0.0204,
+    "n": 365
+   },
+   "min+min+sub": {
+    "acc": 0.8809,
+    "seed_sd": 0.02,
+    "n": 418
+   },
+   "add+min+min": {
+    "acc": 0.8825,
+    "seed_sd": 0.0242,
+    "n": 458
+   },
+   "absdiff+max+min": {
+    "acc": 0.8845,
+    "seed_sd": 0.0239,
+    "n": 793
+   },
+   "max+min+min": {
+    "acc": 0.8959,
+    "seed_sd": 0.0343,
+    "n": 438
+   }
+  }
+ }
+}

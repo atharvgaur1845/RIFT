@@ -16,6 +16,7 @@
 | 2026-12-23 | Selection rule: highest validation both-correct per arm; baseline is the better of E1 and E2. Main seeds are 1–5, not the tuning seed | Fixed before the last tuning runs and before any test evaluation |
 | 2026-12-23 | Note: identical E1 runs differ by about 1 point of IID accuracy (87.3% and 86.3%) | GPU training is not bitwise reproducible; data generation is |
 | 2026-12-23 | **KILL F1.** Move to F3, the pretrained LLM diagnostic | E4 − E2 = −2.6 points (−4.4 to −0.8), below the 5-point threshold. See `RESULTS_FALSIFICATION.md` |
+| 2026-12-23 | Report results by dependency depth from now on | Audit of E1: errors track depth, not neglected rules; seen and held-out rules are equally hard. See `AUDIT_E1.md` |
 
 ## Open
 

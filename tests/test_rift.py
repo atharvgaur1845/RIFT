@@ -121,3 +121,26 @@ def test_bootstrap_recovers_known_effects():
     assert low < 0.1 < high and low > 0 and high - low < 0.1
     _, low, high = bootstrap((rng.random((5, 3000)) < 0.5).astype(float) - base, kind, cluster, 1000)
     assert low < 0 < high
+
+
+def test_audit_executor_matches_oracle_and_tracks_depth():
+    from audit_e1 import faults, run_steps
+
+    g = make_groups([77, 0], 3000, 1, 1, rule_splits()["test"])
+    rule, prog = g.rule[:, 0], g.prog[:, 0]
+    clean, _, _ = run_steps(rule, prog, g.state)
+    assert (clean == g.final[:, 0, 0]).all()
+    # Every fault changes some outcomes; none changes all of them.
+    for name, alt in faults(rule, prog, g.state).items():
+        changed = (alt != clean).any(-1).mean()
+        assert 0 < changed < 1, name
+
+    # d0 = d1+d2, d3 = d0+d1, d3 = d3+d3: one chain of three; overwrite mode ignores the old destination.
+    p = np.array([[[0, 1, 0, 2], [3, 0, 0, 1], [3, 3, 0, 3], [-1, 0, 0, 0]]], np.int8)
+    s = np.array([[1, 2, 3, 4]], np.int8)
+    fwd = np.array([[0, 0, 0, 0, 0]], np.int8)
+    final, _, depth = run_steps(fwd, p, s)
+    assert final.tolist() == [[5, 2, 3, 4]] and depth.tolist() == [[1, 0, 0, 3]]
+    # Reverse order: d3 = 4+4, then d3 = d0+d1 = 3 overwrites it, so its chain has length one.
+    final, _, depth = run_steps(np.array([[0, 0, 0, 0, 1]], np.int8), p, s)
+    assert final.tolist() == [[5, 2, 3, 3]] and depth.tolist() == [[1, 0, 0, 1]]
