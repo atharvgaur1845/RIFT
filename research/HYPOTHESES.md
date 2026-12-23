@@ -6,7 +6,7 @@ Status: written before any model was trained. Numeric thresholds are fixed in `r
 
 | ID | Statement | Falsified if |
 |---|---|---|
-| **P (primary)** | With equal executed transitions, crossed rule × intervention data with an interaction objective raises both-correct accuracy on unseen rule combinations, compared with the best non-crossed arm | The paired interval includes zero, or the gain is below the preset minimum |
+| **P (primary)** | With equal executed transitions, crossed rule × intervention data with an interaction objective raises both-correct accuracy on unseen rule combinations, compared with the best non-crossed arm | The 95% interval rules out a gain of 5 points or more (`KILL`) |
 | H1 | Ordinary metrics overstate rule use: models can score well on state and pair accuracy while failing reversals | Reversal accuracy is fully explained by per-query accuracy |
 | H2 | Explicit rule input helps on unseen combinations | The rule-masked control matches |
 | H3 | Predicting consequences beats direct scoring for selection | The direct scorer matches or wins. WRM predicts this |
@@ -29,10 +29,15 @@ A small transformer (2–5M parameters), trained from scratch so that no pretrai
 E3 separates the effect of the data from the effect of the objective.
 
 - **Matched:** executed transitions, updates, architecture, tuning trials. **Reported, not matched:** distinct states and rule systems.
-- **Split:** about 20% of the 864 rule systems held out as unseen combinations.
+- **Split:** by family, where a family is all relabellings of the same operator meanings with the same write mode and order (224 families). About 20% test, 10% validation, 70% training.
+- **Input:** the predictor sees the program after the edit, not the original program plus an edit description.
+- **Scoring:** predicted utility is the expected utility under the predicted final-state distribution. Predicted ties count as wrong.
+- **Training pairs are not selected for reversals**, so crossed arms get no extra label information.
+- **Budget:** one E1 pilot sets the number of executed transitions so that validation IID accuracy lands between 80% and 95%. Only IID accuracy is used for this choice.
+- **Tuning:** three loss weights each for E2 and E4 on validation quads; the learning rate is set once, by E1.
 - **Primary metric:** both-correct on composition-split reversals, balanced by clause type.
 - **Primary contrast:** E4 minus the better of E1 and E2, chosen on validation.
-- **Statistics:** 5 seeds; paired bootstrap clustered by held-out rule system. The primary contrast is the only confirmatory test.
+- **Statistics:** 5 seeds; paired bootstrap over seeds and held-out rule systems. The primary contrast is the only confirmatory test.
 - **Validity check:** if no arm learns the IID task, the result is inconclusive, not negative.
 - **Compute:** local RTX 4060. Run time will be measured in a pilot, not guessed.
 

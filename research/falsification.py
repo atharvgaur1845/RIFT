@@ -25,6 +25,21 @@ class Result:
     best_iid_acc: float  # best arm's exact final-state accuracy on the IID split
 
 
+MIN_IID_ACC = 0.80   # below this nothing learned the task, so arms cannot be compared
+MIN_GAIN = 0.05      # smallest both-correct gain worth a method paper
+MIN_QUAD_ACC = 0.50  # E4 must be right on both sides more often than not (coin flips: 0.25)
+
+
 def decide(result: Result) -> Verdict:
-    # TODO(human): return GO, KILL or INCONCLUSIVE using thresholds chosen before seeing data.
-    raise NotImplementedError("Set the thresholds before training.")
+    """Map the confirmatory result to a verdict.
+
+    KILL needs evidence that any gain is too small to matter (upper bound below
+    MIN_GAIN). An interval that merely includes zero is not such evidence.
+    """
+    if result.best_iid_acc < MIN_IID_ACC:
+        return Verdict.INCONCLUSIVE
+    if result.gain_ci_high < MIN_GAIN:
+        return Verdict.KILL
+    if result.gain >= MIN_GAIN and result.gain_ci_low > 0 and result.e4_quad_acc >= MIN_QUAD_ACC:
+        return Verdict.GO
+    return Verdict.INCONCLUSIVE
