@@ -64,3 +64,22 @@ Written after two pilot runs (TS and US with `rel`) had finished on the laptop a
 - Explicit instruction pointers and RIFT-Exec. They come after this result.
 - Feeding the program back in at every loop, and learned stopping. If T fails at 16 while succeeding at 8, these are the first things to test.
 - Novelty. Length generalisation in looped transformers is studied directly in arXiv 2609.33144 and 2604.07822, and recurrent decoding in 2610.07591. IPA-GNN (NeurIPS 2020) is the precedent for learned instruction pointers. A positive H1 would agree with this literature. The open part for us is changing rules and choices between interventions.
+
+# Pilot, partial (2026-12-24): 2 of 6 runs
+
+**Incomplete. No decision has been made from these numbers.** One seed, validation rules, `rel` positions, trained on 2–8 statements. T, U and both `rand` runs are queued on the cluster. Percent; source `experiments/results/horizon/pilot-rel-*/result.json`.
+
+| Statements | TS: all four values right | US: all four values right | TS: reversals both correct | US: reversals both correct |
+|---|---|---|---|---|
+| 4 (trained) | 100.0 | 100.0 | 100.0 | 100.0 |
+| 8 (trained) | 100.0 | 92.1 | 100.0 | 94.7 |
+| 12 | 99.7 | 13.3 | 99.9 | 34.7 |
+| 16 | 56.0 | 6.9 | 73.1 | 28.3 |
+
+At 16 statements, overwrite and accumulate programs apart: TS 67.6 and 44.5, US 13.4 and 0.4.
+
+Descriptive notes, to be checked against the remaining runs:
+
+- TS stopped after 8 loops scores 8.8% at 12 statements and 5.1% at 16. It needs the extra loops, which the separate-weight network does not have.
+- On 16-statement programs TS starts losing accuracy early (98.5% after step 5, 84.0% after step 10, 56.0% at the end). Programs whose chains are no longer than 8 are also affected (62.6% at length 8). Program length seems to hurt it, not only chain length.
+- US is already below TS at 8 statements, a trained length. Part of the later gap may be weaker learning, not only weaker extrapolation.
