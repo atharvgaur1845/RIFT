@@ -3,9 +3,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from rift.llm.analyse import analyse, holm, parse
+from rift.llm.analyse import analyse, chain, holm, item_depth, matched_gap, parse
 from rift.llm.items import MEANING, SYMBOLS, VARS, make_items, prompt, requests
 from rift.semantics import PRIMS
 
@@ -130,3 +131,27 @@ def test_runner_loads_once_and_resumes(tmp_path, monkeypatch):
         assert len((tmp_path / "m" / f"{mode}.jsonl").read_text().splitlines()) == 30 * 5
     run.main()  # nothing left to do
     assert calls["load"] == 2
+
+
+def test_chain_length():
+    # a = b+c, d = a+b, d = d+d
+    p = [[0, 1, 0, 2], [3, 0, 0, 1], [3, 3, 0, 3], [-1, 0, 0, 0]]
+    assert [chain([0, 1, 2, 0, 0], p, v) for v in range(4)] == [1, 0, 0, 3]
+    assert chain([0, 1, 2, 0, 1], p, 3) == 1  # reversed: the last write to d reads untouched a and b
+    assert chain([0, 1, 2, 1, 1], p, 3) == 2  # accumulating also reads the old d
+    assert all(1 <= item_depth(i) <= i["length"] for i in ITEMS)
+
+
+def test_depth_matching_removes_a_pure_depth_effect():
+    # Accuracy depends on depth only (1.0 at depth 1, 0.0 at depth 2), but stable items are shallower.
+    rd, sd = np.array([1] * 20 + [2] * 80), np.array([1] * 80 + [2] * 20)
+    rev, sta = (rd == 1).astype(float), (sd == 1).astype(float)
+    assert sta.mean() - rev.mean() == pytest.approx(0.6)
+    m = matched_gap(rev, rd, sta, sd)
+    assert m["value"] == m["low"] == m["high"] == 0 and m["reversals_covered"] == 1
+
+
+def test_depth_breakdown_covers_every_item():
+    r = analyse(ITEMS, respond("surface"), "reason")
+    assert sum(c["n"] for c in r["by_depth"]) == 2 * len(ITEMS)
+    assert all(v["value"] == 1 for v in r["L1_did_by_depth"].values())

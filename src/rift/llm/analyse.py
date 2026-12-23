@@ -59,6 +59,33 @@ def boot(stat, n: int, reps: int = 5000, seed: int = 0) -> dict:
     return {"value": float(stat(np.arange(n))), "low": float(lo), "high": float(hi), "p": float(p)}
 
 
+def chain(rule: list[int], prog: list[list[int]], target: int) -> int:
+    """Longest chain of executed statements behind the target's final value."""
+    d = [0] * 4
+    for dst, y, _, z in reversed(prog) if rule[4] else prog:
+        if dst >= 0:
+            d[dst] = 1 + max(d[y], d[z], d[dst] if rule[3] else 0)
+    return d[target]
+
+
+def item_depth(it: dict) -> int:
+    """Deepest of the four outcomes (two programs under two rule systems)."""
+    return max(chain(r, p, it["target"]) for r in it["rules"].values() for p in it["programs"])
+
+
+def matched_gap(rev: np.ndarray, rev_depth: np.ndarray, sta: np.ndarray, sta_depth: np.ndarray, reps: int = 5000) -> dict:
+    """Stable minus reversal accuracy within each depth, weighted by the depths of reversals."""
+    rng = np.random.default_rng(0)
+    ds = np.intersect1d(rev_depth, sta_depth)
+    pairs = [(rev[rev_depth == d], sta[sta_depth == d]) for d in ds]
+    w = np.array([len(a) for a, _ in pairs]) / sum(len(a) for a, _ in pairs)
+    draw = lambda x: x[rng.integers(0, len(x), (reps, len(x)))].mean(1)
+    b = sum(k * (draw(y) - draw(x)) for k, (x, y) in zip(w, pairs))
+    lo, hi = np.percentile(b, [2.5, 97.5])
+    return {"value": float(sum(k * (y.mean() - x.mean()) for k, (x, y) in zip(w, pairs))), "low": float(lo), "high": float(hi),
+            "reversals_covered": float(np.isin(rev_depth, ds).mean())}
+
+
 def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
     t = table(items, rows, mode)
     col = lambda k: np.array([it[k] for it in items])
@@ -68,9 +95,15 @@ def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
               "standard": float(ok[m, 0, j].mean()), "altered": float(ok[m, 1, j].mean()), "both": float(both[m, j].mean())}
              for y in ("reversal", "stable") for k in ("operator", "write", "order") for z in np.unique(length)
              for j, f in enumerate(SURFACES) if (m := (typ == y) & (kind == k) & (length == z)).any()]
+    depth = np.array([item_depth(it) for it in items])
+    by_depth = [{"type": y, "depth": int(d), "surface": f, "n": int(m.sum()), "standard": float(ok[m, 0, j].mean()),
+                 "altered": float(ok[m, 1, j].mean()), "both": float(both[m, j].mean())}
+                for y in ("reversal", "stable") for d in np.unique(depth)
+                for j, f in enumerate(SURFACES) if (m := (typ == y) & (depth == d)).any()]
     op = (kind == "operator") & (typ == "reversal")
     o = ok[op]
     did = (o[:, 1, 1] - o[:, 1, 0]) - (o[:, 0, 1] - o[:, 0, 0])
+    did_depth = {int(d): {"value": float(did[depth[op] == d].mean()), "n": int((depth[op] == d).sum())} for d in np.unique(depth[op])}
     rev, sta = both[typ == "reversal", 0], both[typ == "stable", 0]
     nr = len(rev)
     pooled = np.concatenate([rev, sta])
@@ -79,10 +112,12 @@ def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
     rate = lambda i: h[i].sum(0) / np.maximum(w[i].sum(0), 1e-9)
     rng_pair = lambda i: pooled[nr:][i % len(sta)].mean() - pooled[:nr][i % nr].mean()
     return {
-        "unparsed": t["unparsed"], "truncated": t["truncated"], "cells": cells,
+        "unparsed": t["unparsed"], "truncated": t["truncated"], "cells": cells, "by_depth": by_depth,
         "default_choice_matches_standard": float(t["default"].mean()),
         "L1_did": boot(lambda i: did[i].mean(), len(did)),
         "L2_stable_minus_reversal_both_familiar": boot(rng_pair, max(nr, len(sta))),
+        "L1_did_by_depth": did_depth,
+        "L2_depth_matched": matched_gap(rev, depth[typ == "reversal"], sta, depth[typ == "stable"]),
         "L3_habit_familiar_minus_novel": boot(lambda i: rate(i)[0] - rate(i)[1], int(hk.sum())) if mode == "reason" else None,
         "habit_rate": dict(zip(SURFACES, map(float, rate(np.arange(int(hk.sum())))))) if mode == "reason" else None,
         "wrong_values": dict(zip(SURFACES, map(int, w.sum(0)))),
@@ -115,6 +150,8 @@ def main() -> None:
             print(f"\n{name} [{mode}] unparsed={r['unparsed']:.1%} truncated={r['truncated']:.1%} L1={r['L1_did']}")
             for c in r["cells"]:
                 print("  {type:9}{kind:9} L{length} {surface:9} std={standard:.2f} alt={altered:.2f} both={both:.2f} n={n}".format(**c))
+            for c in r["by_depth"]:
+                print("  {type:9}chain {depth} {surface:9} std={standard:.2f} alt={altered:.2f} both={both:.2f} n={n}".format(**c))
 
 
 if __name__ == "__main__":
