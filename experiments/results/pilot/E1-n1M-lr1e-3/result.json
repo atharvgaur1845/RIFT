@@ -1,0 +1,101 @@
+{
+ "config": {
+  "arm": "E1",
+  "seed": 0,
+  "n": 1048576,
+  "steps": 12000,
+  "batch": 1024,
+  "lr": 0.001,
+  "wd": 0.01,
+  "weight": 0.0,
+  "d": 256,
+  "layers": 4,
+  "split": "val",
+  "iid_only": true,
+  "per_kind": 2000,
+  "n_eval": 20000,
+  "compile": true,
+  "out": "experiments/results/pilot/E1-n1M-lr1e-3"
+ },
+ "metrics": {
+  "iid_state_acc": 0.96325
+ },
+ "log": [
+  [
+   1000,
+   0.4851,
+   42.8
+  ],
+  [
+   2000,
+   0.1893,
+   82.6
+  ],
+  [
+   3000,
+   0.1464,
+   122.5
+  ],
+  [
+   4000,
+   0.0969,
+   162.4
+  ],
+  [
+   5000,
+   0.0658,
+   202.4
+  ],
+  [
+   6000,
+   0.0443,
+   242.3
+  ],
+  [
+   7000,
+   0.0326,
+   282.3
+  ],
+  [
+   8000,
+   0.0333,
+   322.2
+  ],
+  [
+   9000,
+   0.0167,
+   362.2
+  ],
+  [
+   10000,
+   0.0159,
+   402.2
+  ],
+  [
+   11000,
+   0.0076,
+   442.2
+  ],
+  [
+   12000,
+   0.0097,
+   482.2
+  ]
+ ],
+ "train_seconds": 482.2,
+ "params": 3176458,
+ "data": {
+  "digest": "6a5b39762cddbb17",
+  "executions": 1048576,
+  "distinct_states": 1048576
+ },
+ "machine": {
+  "host": "atharv-ASUS-TUF-Gaming-F15-FX507VV-FX507VV",
+  "torch": "2.16.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "git": {
+  "commit": "3d71c44f8927f903a2c61ca75c8c7adc54c00f38",
+  "dirty": false
+ }
+}

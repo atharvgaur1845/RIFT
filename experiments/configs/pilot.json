@@ -1,0 +1,6 @@
+{"out": "experiments/results/pilot",
+ "common": {"arm": "E1", "layers": 4, "batch": 1024, "steps": 8000, "compile": true, "iid-only": true},
+ "jobs": [
+  {"name": "E1-n256k-lr1e-3", "n": 262144, "lr": 0.001},
+  {"name": "E1-n128k-lr1e-3", "n": 131072, "lr": 0.001},
+  {"name": "E1-n256k-lr5e-4", "n": 262144, "lr": 0.0005}]}
