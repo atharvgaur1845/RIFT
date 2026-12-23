@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+/artifacts/checkpoints/
+/artifacts/datasets/
+*.pt
+*.safetensors
+.env
