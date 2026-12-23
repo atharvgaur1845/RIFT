@@ -12,20 +12,21 @@
 set -euo pipefail
 R=${SCRATCH:-/scratch/$USER}/rift
 OUT=$R/results/horizon
-PY=$R/envs/llm/bin/python
+# Loading PyTorch from Lustre crashed with a bus error, so unpack a small CPU-only copy into memory:
+# env/python (CPython 3.12) and env/site (torch 2.16.0+cpu, numpy 2.5.5).
+ENV=$(mktemp -d /dev/shm/rift.XXXXXX)
+trap 'rm -r "$ENV"' EXIT
+tar xf "$R/envs/cpu-env.tar" -C "$ENV"
+PY=$ENV/env/python/bin/python3.12
 SUM="$PY scripts/summarise_horizon.py $OUT"
-export PYTHONPATH=src PYTHONUNBUFFERED=1 OMP_PROC_BIND=close OMP_PLACES=cores CUDA_VISIBLE_DEVICES=
+# 32-bit floats everywhere: bfloat16 is only emulated on older processors (a step took 30 times longer).
+export PYTHONPATH=src:$ENV/env/site PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 RIFT_FP32=1 CUDA_VISIBLE_DEVICES= OMP_PROC_BIND=close OMP_PLACES=cores
 mkdir -p "$OUT"
 date; lscpu | grep "Model name"
-# Imports read thousands of small files; fetch them in parallel first.
-find "$R/envs" -type f \( -name '*.py' -o -name '*.pyc' -o -name '*.so*' \) -print0 | xargs -0 -P 32 -n 64 cat > /dev/null
+$PY -c "import torch, numpy; print(torch.__version__, numpy.__version__)"
+if [ "${1:-}" = check ]; then OMP_NUM_THREADS=4 OMP_PROC_BIND=false $PY "$2"; date; echo CHECK_OK; exit 0; fi
+OMP_NUM_THREADS=16 srun --exact -n1 -c16 --mem=12G timeout 600 $PY scripts/bench_horizon.py || echo "speed test failed"
 date
-if [ ! -f "$OUT/fp32" ]; then  # pick the faster precision once and keep it for every run
-  OMP_NUM_THREADS=16 srun --exact -n1 -c16 --mem=12G $PY scripts/bench_horizon.py | tee "$OUT/bench.txt"
-  awk '/^FP32/{print $2}' "$OUT/bench.txt" > "$OUT/fp32"
-fi
-export RIFT_FP32=$(cat "$OUT/fp32")
-[ -n "$RIFT_FP32" ]
 pids=()
 go() {  # go <cores> <name> <arguments>
   mkdir -p "$OUT/$2"

@@ -55,7 +55,7 @@ The test rules were opened once, for the falsification run. These networks are n
 
 Written after two pilot runs (TS and US with `rel`) had finished on the laptop and been read. The rules above are unchanged.
 
-- The remaining runs go to a CPU node on the cluster, because the laptop overheated and the GPU queues are weeks long. All confirmatory runs use the same kind of node and the same precision.
+- The remaining runs go to a CPU node on the cluster, because the laptop overheated and the GPU queues are weeks long. All cluster runs use one kind of node and 32-bit floats. The two laptop runs used bfloat16.
 - In the pilot, `rel` for TS and US ran on the laptop GPU and everything else on CPU. The position schemes are therefore compared across hardware. Data and batches are identical (checked by digest).
 - `scripts/slurm/horizon_cpu.sbatch` applies the pilot rules in code and starts the confirmatory runs only if they call for it.
 
