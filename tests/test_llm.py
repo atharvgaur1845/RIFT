@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rift.llm.analyse import analyse, chain, holm, item_depth, matched_gap, parse
-from rift.llm.items import MEANING, SYMBOLS, VARS, make_items, prompt, requests
+from rift.llm.analyse import analyse, holm, matched_gap, parse
+from rift.llm.items import MEANING, SYMBOLS, VARS, chain, item_depth, make_extra, make_items, prompt, prompt_v2, requests
 from rift.semantics import PRIMS
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "research/probes"))
@@ -44,14 +44,14 @@ def respond(policy: str) -> list[dict]:
         if side == "none":
             side = "standard"
         a, b = it["values"][side]
-        rows.append({k: r[k] for k in ("id", "side", "surface", "rules")} |
+        rows.append({k: r[k] for k in ("id", "side", "surface", "rules", "template")} |
                     {"text": f"work\nFINAL A: {a}\nFINAL B: {b}\nANSWER: {it['answer'][side]}", "finish": "stop"})
     return rows
 
 
 def test_prompts_alone_determine_the_stored_answers():
     for r in requests(ITEMS, "reason"):
-        if r["rules"] == "given":
+        if r["rules"] == "given" and r["template"] == 1:
             it = next(i for i in ITEMS if i["id"] == r["id"])
             assert solve(r["prompt"]) == (it["values"][r["side"]], it["answer"][r["side"]]), r["prompt"]
 
@@ -128,7 +128,7 @@ def test_runner_loads_once_and_resumes(tmp_path, monkeypatch):
     run.main()
     assert calls == {"load": 2, "chat": 4}  # failed run: 1 + 1; good run: 1 + smoke and two modes
     for mode in run.MAX_TOKENS:
-        assert len((tmp_path / "m" / f"{mode}.jsonl").read_text().splitlines()) == 30 * 5
+        assert len((tmp_path / "m" / f"{mode}.jsonl").read_text().splitlines()) == 30 * (5 if mode == "direct" else 9)
     run.main()  # nothing left to do
     assert calls["load"] == 2
 
@@ -154,4 +154,38 @@ def test_depth_matching_removes_a_pure_depth_effect():
 def test_depth_breakdown_covers_every_item():
     r = analyse(ITEMS, respond("surface"), "reason")
     assert sum(c["n"] for c in r["by_depth"]) == 2 * len(ITEMS)
-    assert all(v["value"] == 1 for v in r["L1_did_by_depth"].values())
+    assert all(v["L1"] == 1 for v in r["primary"]["by_depth"].values())
+
+
+def test_extra_items_are_operator_reversals_balanced_by_chain_length():
+    x = make_extra(5, 12)
+    assert set(Counter(item_depth(i) for i in x).items()) == {(d, 12) for d in range(1, 5)}
+    assert Counter(i["answer"]["standard"] for i in x) == {"A": 24, "B": 24}
+    assert all(i["kind"] == "operator" and i["answer"]["standard"] != i["answer"]["altered"] for i in x)
+    assert len({i["id"] for i in x + ITEMS}) == len(x) + len(ITEMS)
+
+
+def test_second_wording_states_the_same_facts():
+    # Rebuild the first wording's sentences from the second prompt, then solve it with the same text-only solver.
+    for it in ITEMS + make_extra(5, 5):
+        for side in ("standard", "altered"):
+            for surface in SYMBOLS:
+                t = prompt_v2(it, side, surface)
+                regs = ", ".join(f"{n} = {x}" for n, x in re.findall(r"^([a-d]): (\d)$", t, re.M))
+                a, b = re.search(r"\[A\]\n(.*?)\n\n\[B\]\n(.*?)\n\n", t, re.S).groups()
+                v, goal = re.search(r"register ([a-d]) to end as near as possible to (\d)", t).groups()
+                ops = "\n".join(f"{i}. `x {s} y` means {m}." for i, (s, m) in enumerate(re.findall(r"^- `x (.) y`: compute (.*)$", t, re.M), 2))
+                write = "adds the value of e to the current value of v, modulo 10, and stores" if "added to the old value" in t else "replaces the value of v"
+                order = "from the bottom line to the top line" if "from last line to first line" in t else "from the top line to the bottom line"
+                first = prompt(it, side, surface, "reason")
+                for fact in (ops, write, order, f"start from: {regs}", f"Program A:\n{a}\n", f"Program B:\n{b}\n", f"leaves {v} closer to {goal} "):
+                    assert fact in first, (fact, t)
+
+
+def test_values_and_choices_are_scored_separately():
+    rows = respond("perfect")
+    for r in rows:  # right values, wrong choice, everywhere
+        r["text"] = r["text"].replace("ANSWER: A", "ANSWER: #").replace("ANSWER: B", "ANSWER: A").replace("#", "B")
+    p = analyse(ITEMS, rows, "reason")["primary"]
+    assert set(p["both_values_correct"].values()) == {1.0}
+    assert set(p["choice_correct"].values()) == set(p["choice_follows_own_values"].values()) == {0.0}

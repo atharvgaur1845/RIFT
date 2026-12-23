@@ -18,7 +18,7 @@ MAX_UNPARSED = 0.25
 def ask(llm, params, reqs: list[dict], thinking_switch: bool) -> list[dict]:
     kw = {"enable_thinking": False} if thinking_switch else {}
     outs = llm.chat([[{"role": "user", "content": r["prompt"]}] for r in reqs], params, chat_template_kwargs=kw)
-    return [{k: r[k] for k in ("id", "side", "surface", "rules")} |
+    return [{k: r[k] for k in ("id", "side", "surface", "rules", "template")} |
             {"text": o.outputs[0].text, "finish": o.outputs[0].finish_reason, "tokens": len(o.outputs[0].token_ids)}
             for r, o in zip(reqs, outs, strict=True)]
 

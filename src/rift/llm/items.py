@@ -33,6 +33,53 @@ def _alter(rng, kind: np.ndarray) -> np.ndarray:
     return c
 
 
+def chain(rule: list[int], prog: list[list[int]], target: int) -> int:
+    """Longest chain of executed statements behind the target's final value."""
+    d = [0] * N_VARS
+    for dst, y, _, z in reversed(prog) if rule[4] else prog:
+        if dst >= 0:
+            d[dst] = 1 + max(d[y], d[z], d[dst] if rule[3] else 0)
+    return d[target]
+
+
+def item_depth(it: dict) -> int:
+    """Deepest of the four outcomes (two programs under two rule systems)."""
+    return max(chain(r, p, it["target"]) for r in it["rules"].values() for p in it["programs"])
+
+
+def _chunk(seed: list[int], length: int, n: int = 20_000):
+    """Random candidates: masks for both item types, clause kinds and a function that builds item i."""
+    rng = np.random.default_rng(seed)
+    row = np.arange(n)
+    state = rng.integers(0, M, (n, N_VARS)).astype(np.int8)
+    prog = _distinct_edits(rng, _statements(rng, (n, length)), 2)
+    kind = rng.integers(0, 3, n)
+    alt = _alter(rng, kind)
+    target, goal = rng.integers(0, N_VARS, n), rng.integers(0, M, n)
+    rules = (np.repeat(STANDARD[None], n, 0), alt)
+    # value[i, side, program]
+    value = np.stack([np.stack([execute(r, prog[:, a], state)[row, target] for a in range(2)], 1) for r in rules], 1).astype(int)
+    u = -np.abs(value - goal[:, None, None])
+    gap = u[..., 0] - u[..., 1]
+    masks = {"reversal": gap[:, 0] * gap[:, 1] < 0,
+             "stable": (gap[:, 0] * gap[:, 1] > 0) & (value[:, 0] != value[:, 1]).any(1)}
+
+    def build(i: int, name: str, typ: str, first_is_a: bool) -> dict:
+        # first_is_a: whether the program that wins under standard rules gets label A.
+        flip = (gap[i, 0] > 0) != first_is_a
+        o = [1, 0] if flip else [0, 1]
+        return {
+            "id": name, "length": length, "kind": KINDS[kind[i]], "type": typ,
+            "state": state[i].tolist(), "programs": prog[i][o].tolist(),
+            "target": int(target[i]), "goal": int(goal[i]),
+            "rules": {"standard": STANDARD.tolist(), "altered": alt[i].tolist()},
+            "values": {s: value[i, j][o].tolist() for j, s in enumerate(("standard", "altered"))},
+            "answer": {s: "AB"[int(gap[i, j] * (-1 if flip else 1) < 0)] for j, s in enumerate(("standard", "altered"))},
+        }
+
+    return masks, kind, build
+
+
 def make_items(seed: int, per_cell: int, lengths=(2, 4)) -> list[dict]:
     """per_cell items for every (length, clause kind, reversal/stable) cell."""
     items = []
@@ -41,39 +88,32 @@ def make_items(seed: int, per_cell: int, lengths=(2, 4)) -> list[dict]:
         for chunk in range(100):
             if not any(need.values()):
                 break
-            rng = np.random.default_rng([seed, length, chunk])
-            n = 20_000
-            row = np.arange(n)
-            state = rng.integers(0, M, (n, N_VARS)).astype(np.int8)
-            prog = _distinct_edits(rng, _statements(rng, (n, length)), 2)
-            kind = rng.integers(0, 3, n)
-            alt = _alter(rng, kind)
-            target, goal = rng.integers(0, N_VARS, n), rng.integers(0, M, n)
-            rules = (np.repeat(STANDARD[None], n, 0), alt)
-            # value[i, side, program]
-            value = np.stack([np.stack([execute(r, prog[:, a], state)[row, target] for a in range(2)], 1) for r in rules], 1).astype(int)
-            u = -np.abs(value - goal[:, None, None])
-            gap = u[..., 0] - u[..., 1]
-            kinds = {"reversal": gap[:, 0] * gap[:, 1] < 0,
-                     "stable": (gap[:, 0] * gap[:, 1] > 0) & (value[:, 0] != value[:, 1]).any(1)}
+            masks, kind, build = _chunk([seed, length, chunk], length)
             for (k, t), left in need.items():
-                for i in np.flatnonzero(kinds[t] & (kind == k))[:left]:
+                for i in np.flatnonzero(masks[t] & (kind == k))[:left]:
                     need[k, t] -= 1
-                    # Alternate which label is right under standard rules.
-                    flip = (gap[i, 0] > 0) != (need[k, t] % 2 == 0)
-                    o = [1, 0] if flip else [0, 1]
-                    items.append({
-                        "id": f"L{length}-{KINDS[k]}-{t}-{per_cell - need[k, t] - 1:04d}",
-                        "length": length, "kind": KINDS[k], "type": t,
-                        "state": state[i].tolist(), "programs": prog[i][o].tolist(),
-                        "target": int(target[i]), "goal": int(goal[i]),
-                        "rules": {"standard": STANDARD.tolist(), "altered": alt[i].tolist()},
-                        "values": {s: value[i, j][o].tolist() for j, s in enumerate(("standard", "altered"))},
-                        "answer": {s: "AB"[int(gap[i, j] * (-1 if flip else 1) < 0)] for j, s in enumerate(("standard", "altered"))},
-                    })
+                    n = need[k, t]
+                    items.append(build(i, f"L{length}-{KINDS[k]}-{t}-{per_cell - n - 1:04d}", t, n % 2 == 0))
         if any(need.values()):
             raise RuntimeError(f"could not fill {need}")
     return items
+
+
+def make_extra(seed: int, per_depth: int, length: int = 4) -> list[dict]:
+    """More operator reversals for the primary contrast, equally many at each chain length."""
+    items, need = [], dict.fromkeys(range(1, length + 1), per_depth)
+    for chunk in range(400):
+        if not any(need.values()):
+            return items
+        masks, kind, build = _chunk([seed, length, chunk], length)
+        for i in np.flatnonzero(masks["reversal"] & (kind == 0)):
+            it = build(i, "", "reversal", True)
+            d = item_depth(it)
+            if need[d]:
+                need[d] -= 1
+                items.append(build(i, f"X{length}-operator-reversal-d{d}-{per_depth - need[d] - 1:04d}", "reversal", need[d] % 2 == 0)
+                             | {"set": "extra"})
+    raise RuntimeError(f"could not fill {need}")
 
 
 def rule_text(rule: list[int], surface: str) -> str:
@@ -110,23 +150,48 @@ def prompt(item: dict, side: str, surface: str, mode: str, rules_shown: bool = T
                           f"FINAL A: <final value of {v} in program A>\nFINAL B: <final value of {v} in program B>\nANSWER: <A or B>")
 
 
+def prompt_v2(item: dict, side: str, surface: str) -> str:
+    """A second wording: rules after the programs, different phrasing, same facts and answer format."""
+    v, sym, rule = VARS[item["target"]], SYMBOLS[surface], item["rules"][side]
+    ops = "\n".join(f"- `x {s} y`: compute {MEANING[PRIMS[p]]}" for s, p in zip(sym, rule[:3]))
+    write = ("the variable on the left of = gets the computed value, and its old value is lost" if rule[3] == 0 else
+             "the computed value is added to the old value of the variable on the left of =, modulo 10")
+    order = "from first line to last line" if rule[4] == 0 else "from last line to first line"
+    a, b = (program_text(p, surface) for p in item["programs"])
+    memory = "\n".join(f"{n}: {x}" for n, x in zip(VARS, item["state"]))
+    return (f"You are simulating a machine with four registers, each holding one digit (0-9).\n\nRegisters at the start:\n{memory}\n\n"
+            f"There are two candidate programs. Each one would be run separately from this same start.\n\n[A]\n{a}\n\n[B]\n{b}\n\n"
+            f"The machine's manual says:\n{ops}\n- writing: {write}\n- execution order: {order}\n\n"
+            f"The manual is always right, whatever the symbols usually mean. We want register {v} to end as near as possible to "
+            f"{item['goal']} (smallest absolute difference). Which program should we run?\n\n"
+            "Simulate both programs line by line. End your reply with these three lines, filled in:\n"
+            f"FINAL A: <value of {v} after A>\nFINAL B: <value of {v} after B>\nANSWER: <A or B>")
+
+
 def requests(items: list[dict], mode: str):
     """Every prompt for one response mode, with its condition key."""
     for it in items:
+        primary = it["kind"] == "operator" and it["type"] == "reversal"
         for surface in SYMBOLS:
             for side in ("standard", "altered"):
-                yield {"id": it["id"], "side": side, "surface": surface, "rules": "given", "prompt": prompt(it, side, surface, mode)}
-        # Without rules both sides give the same prompt, so it is asked once.
-        yield {"id": it["id"], "side": "none", "surface": "familiar", "rules": "omitted", "prompt": prompt(it, "standard", "familiar", mode, False)}
+                key = {"id": it["id"], "side": side, "surface": surface, "rules": "given"}
+                yield key | {"template": 1, "prompt": prompt(it, side, surface, mode)}
+                if mode == "reason" and primary:  # second wording, for the primary contrast only
+                    yield key | {"template": 2, "prompt": prompt_v2(it, side, surface)}
+        if it.get("set") != "extra":  # without rules both sides give the same prompt, so it is asked once
+            yield {"id": it["id"], "side": "none", "surface": "familiar", "rules": "omitted", "template": 1,
+                   "prompt": prompt(it, "standard", "familiar", mode, False)}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261224)
     ap.add_argument("--per-cell", type=int, default=100)
+    ap.add_argument("--extra-seed", type=int, default=20261225)
+    ap.add_argument("--extra-per-depth", type=int, default=150)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    items = make_items(a.seed, a.per_cell)
+    items = make_items(a.seed, a.per_cell) + make_extra(a.extra_seed, a.extra_per_depth)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text("".join(json.dumps(i) + "\n" for i in items))
     print(len(items), "items")
