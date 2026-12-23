@@ -1,0 +1,10 @@
+{"out": "experiments/results/tune",
+ "common": {"layers": 4, "batch": 1024, "steps": 8000, "compile": true, "n": 262144, "lr": 0.001, "split": "val"},
+ "jobs": [
+  {"name": "E1-w0", "arm": "E1"},
+  {"name": "E4-w3", "arm": "E4", "weight": 3},
+  {"name": "E2-w3", "arm": "E2", "weight": 3},
+  {"name": "E4-w0.3", "arm": "E4", "weight": 0.3},
+  {"name": "E2-w0.3", "arm": "E2", "weight": 0.3},
+  {"name": "E4-w30", "arm": "E4", "weight": 30},
+  {"name": "E2-w30", "arm": "E2", "weight": 30}]}

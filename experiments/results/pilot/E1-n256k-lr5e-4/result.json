@@ -1,0 +1,81 @@
+{
+ "config": {
+  "arm": "E1",
+  "seed": 0,
+  "n": 262144,
+  "steps": 8000,
+  "batch": 1024,
+  "lr": 0.0005,
+  "wd": 0.01,
+  "weight": 0.0,
+  "d": 256,
+  "layers": 4,
+  "split": "val",
+  "iid_only": true,
+  "per_kind": 2000,
+  "n_eval": 20000,
+  "compile": true,
+  "out": "experiments/results/pilot/E1-n256k-lr5e-4"
+ },
+ "metrics": {
+  "iid_state_acc": 0.79375
+ },
+ "log": [
+  [
+   1000,
+   0.5766,
+   37.8
+  ],
+  [
+   2000,
+   0.2517,
+   73.3
+  ],
+  [
+   3000,
+   0.157,
+   108.8
+  ],
+  [
+   4000,
+   0.0839,
+   144.4
+  ],
+  [
+   5000,
+   0.0402,
+   180.1
+  ],
+  [
+   6000,
+   0.008,
+   216.1
+  ],
+  [
+   7000,
+   0.0007,
+   252.2
+  ],
+  [
+   8000,
+   0.0002,
+   288.3
+  ]
+ ],
+ "train_seconds": 288.3,
+ "params": 3176458,
+ "data": {
+  "digest": "f760c5ace93553b2",
+  "executions": 262144,
+  "distinct_states": 262144
+ },
+ "machine": {
+  "host": "atharv-ASUS-TUF-Gaming-F15-FX507VV-FX507VV",
+  "torch": "2.16.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "git": {
+  "commit": "2336267d3f660dad6a991002c26de2ede189861b",
+  "dirty": false
+ }
+}
