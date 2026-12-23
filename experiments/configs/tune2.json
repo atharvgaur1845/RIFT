@@ -1,0 +1,3 @@
+{"out": "experiments/results/tune",
+ "common": {"layers": 4, "batch": 1024, "steps": 8000, "compile": true, "n": 262144, "lr": 0.001, "split": "val"},
+ "jobs": [{"name": "E4-w0.03", "arm": "E4", "weight": 0.03}, {"name": "E2-w0.03", "arm": "E2", "weight": 0.03}]}

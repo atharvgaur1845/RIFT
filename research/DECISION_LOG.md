@@ -12,6 +12,9 @@
 | 2026-12-23 | Hold out whole sets of operator meanings, not single rule systems | Before training: the first split left validation with no write or order pairs, and relabelled copies would leak |
 | 2026-12-23 | Budget: 262,144 executions, 8,000 steps, batch 1,024, 4 layers (3.2M parameters), lr 1e-3 | IID validation accuracy 87.3%, inside the 80–95% window. 1M gave 96.3%, 128k gave 76.8%; lr 5e-4 gave 79.4%. Took four pilots, not the one planned. Quads were not looked at |
 | 2026-12-23 | Weight grid 0.3, 3, 30 for E2 and E4; E5 reuses the E4 weight | Equal trials for the two compared arms. E5 is exploratory |
+| 2026-12-23 | Add weight 0.03 for E2 and E4 | Both were best at the lowest weight tried. Same extra trial for each |
+| 2026-12-23 | Selection rule: highest validation both-correct per arm; baseline is the better of E1 and E2. Main seeds are 1–5, not the tuning seed | Fixed before the last tuning runs and before any test evaluation |
+| 2026-12-23 | Note: identical E1 runs differ by about 1 point of IID accuracy (87.3% and 86.3%) | GPU training is not bitwise reproducible; data generation is |
 
 ## Open
 
