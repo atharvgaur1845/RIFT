@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -46,13 +47,16 @@ def main() -> None:
     if not todo:
         print("already done:", a.out_dir)
         return
+    # The default top-k/top-p sampler is compiled on first use, and the cluster has no working compiler set up for it.
+    # Greedy decoding never uses it, but vLLM runs it once at start-up.
+    os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
     from vllm import LLM, SamplingParams, __version__
 
     items = [json.loads(x) for x in a.items.read_text().splitlines()]
     params = {m: SamplingParams(temperature=0, max_tokens=n) for m, n in MAX_TOKENS.items()}
     qwen3 = "Qwen3" in a.model
     t = time.time()
-    # Eager mode: torch.compile calls nvcc, which the cluster does not let us run.
+    # Eager mode: torch.compile calls nvcc, which is not set up on the cluster.
     llm = LLM(a.model, tensor_parallel_size=a.gpus, max_model_len=4096, gpu_memory_utilization=0.9, seed=0,
               enforce_eager=True)
     load = time.time() - t
