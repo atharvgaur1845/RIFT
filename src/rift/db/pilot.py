@@ -23,6 +23,9 @@ Think briefly if you need to. Then list every changed value in one ```json block
 - a changed value: {"table": "...", "id": 1, "change": "updated", "column": "...", "new": 5}
 For a deleted row, list only the deletion. Use null for NULL."""
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0}  # Qwen3 model card, thinking mode; it warns against greedy
+LIMITS = ("Everything else in the database must be exactly as it was before.\n\n"
+          "Think briefly if you need to, then write the SQL in one ```sql block. You may use several statements. "
+          "Use only INSERT, UPDATE and DELETE. Do not change the schema or settings.")
 CONDITIONS = ("look", "predict", "truth", "false")
 
 
@@ -31,9 +34,7 @@ def task_text(item: dict, rule: str) -> str:
     show = lambda x: "NULL" if x is None else str(x)
     data = "\n\n".join(f"{t} ({', '.join(cols[t])})\n" + "\n".join(" | ".join(map(show, r)) for r in before[t].values()) for t in before)
     return ("You manage a SQLite database. Foreign keys are enforced and triggers are active.\n\nSchema:\n```\n" + "\n\n".join(item["schema"][rule]) +
-            f"\n```\n\nAll rows:\n```\n{data}\n```\n\nRequest: {item['ask']}\nEverything else in the database must be exactly as it was before.\n\n"
-            "Think briefly if you need to, then write the SQL in one ```sql block. You may use several statements. "
-            "Use only INSERT, UPDATE and DELETE. Do not change the schema or settings.")
+            f"\n```\n\nAll rows:\n```\n{data}\n```\n\nRequest: {item['ask']}\n" + item.get("limits", LIMITS))
 
 
 def last_block(text: str, lang: str) -> str | None:

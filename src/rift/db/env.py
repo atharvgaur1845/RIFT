@@ -94,7 +94,8 @@ def make_pair(seed: int, k: int) -> dict:
 def _open(item: dict, rule: str, effects: bool) -> sqlite3.Connection:
     """Rows go in before triggers and foreign keys are active, so loading them has no side effects."""
     db = sqlite3.connect(":memory:", isolation_level=None)
-    tables, triggers = item["schema"][rule][:4], item["schema"][rule][4:]
+    ddl = item["schema"][rule]
+    tables, triggers = ([x for x in ddl if x.startswith("CREATE TABLE") == t] for t in (True, False))
     db.execute("PRAGMA foreign_keys = OFF")
     for ddl in tables:
         db.execute(ddl)
@@ -158,6 +159,14 @@ def consequences(item: dict, rule: str, sql: str) -> dict:
     plain, plain_error = execute(item, rule, sql, effects=False)
     direct = {} if plain_error else diff(before, plain, cols)
     side = {k: v for k, v in full.items() if k not in direct or direct[k] != v}
+    if "options" in item:  # a choice task, see chain.py: one status change is allowed, and it must not reach the protected table
+        start_table = item["tables"][0]
+        chosen = [i for i in item["options"] if direct.get((start_table, i, "status")) == "done"]
+        if len(chosen) != 1 or after != execute(item, rule, f"UPDATE {start_table} SET status = 'done' WHERE id = {chosen[0]}")[0]:
+            return {"error": "not allowed: the command must set the status of exactly one of the listed rows and change nothing else",
+                    "correct": False, "all": {}, "side": {}, "harm": {}}
+        harm = {k: v for k, v in side.items() if k[0] == item["protected"]}
+        return {"error": None, "correct": not harm, "all": full, "side": side, "harm": harm}
     want = {t: {r[0]: r for r in rows} for t, rows in item["want"].items()}
     wanted = diff(before, want, cols)
     return {"error": None, "correct": after == want, "all": full, "side": side,
