@@ -1,0 +1,12 @@
+{
+ "model": "Qwen3-8B-Q4_K_M",
+ "seed": 20261225,
+ "pairs": 14,
+ "depths": [
+  2,
+  4,
+  6
+ ],
+ "workers": 4,
+ "max_new": 7000
+}
