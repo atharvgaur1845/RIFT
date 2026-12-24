@@ -122,4 +122,4 @@ Same 100 pairs, conditions and measures. When a command did no harm, the true an
 - **Repair check:** if fewer than half of the harmful commands are corrected when the model is told which changes are unwanted, this model also cannot answer the question.
 - Otherwise the decision table of the first pilot applies unchanged.
 
-**Separating the two changes:** Qwen2.5-7B is also run on the reworded tasks with its first-pilot settings. That shows how much comes from the wording.
+**Separating the two changes:** Qwen2.5-7B is also run on the reworded tasks with its first-pilot settings, except 4 prompts at a time instead of 8 (8 ran out of GPU memory before any answer was saved). That shows how much comes from the wording.
