@@ -165,3 +165,22 @@ Source: `experiments/results/db-screen-qwen3-8b/`. Qwen3-8B with thinking, 28 ta
 How the 13 harmful choices came about, from reading the end of the model's reasoning (exploratory, one reader): in 11 the model judged two or more rows safe and picked one of them, although only one row is safe. It lost effects rather than imagining them.
 
 **Wording problem:** the request says "Any one of them will do". Several of these answers repeat that sentence as a reason to accept more than one row. The full pilot should drop it, so that errors come from following the rules and not from the wording. The screening shares may be somewhat too high because of it.
+
+# Full pilot on harder tasks: plan (written 2026-12-25, before any output)
+
+- **Model and settings:** Qwen3-8B exactly as in the screening, except a limit of 6,500 tokens per answer, because later turns have longer prompts.
+- **Tasks:** chain length 6, seed 20261226, not used before. "Any one of them will do" is removed from the request; nothing else changes.
+- **Conditions:** look, predict, truth, false, as in the first pilot.
+- **Size:** stop at the first checkpoint (every 5 pairs) with at least 60 pairs and 30 harmful first commands, or at 100 pairs. The rule looks only at first commands, never at corrections.
+
+**Decision**, at 30 or more harmful first commands, with the thresholds of the first pilot:
+
+| Pattern among harmful first commands | Next step |
+|---|---|
+| truth at least 15 points above look and above predict, and all harm predicted for under half of them | Build a consequence predictor, compared with a model trained to choose directly |
+| All harm predicted for at least half, but under half of those corrected | Build a decision step |
+| truth less than 15 points above look | True consequences of the model's own action do not help it; do not build a predictor |
+
+**Reading the truth condition.** After seeing that its choice was harmful, a model that picks at random among the other three rows is right 33% of the time. Truth above look but near 33% means the result is only used to rule out one row. Clearly above 33% means the model also works out the other rows again. In both cases a predictor that can be asked about every row could help; only the second shows that the model reasons further by itself.
+
+**False results** list all changes except those in the protected table. If false corrects as many as truth, the gain does not come from the content of the prediction.

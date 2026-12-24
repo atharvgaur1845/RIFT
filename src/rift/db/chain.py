@@ -112,7 +112,7 @@ def make_chain(seed: int, k: int, depth: int) -> dict:
             "schema": {"a": listed(rules), "b": listed(changed)}, "right": {"a": ids[0][a], "b": ids[0][b]}, "protected": tables[-1],
             "stops": {"a": follow(rows, rules, links, a)[0], "b": follow(rows, changed, links, b)[0]},
             "ask": f"Set the status of one of these rows in {start} to 'done': {', '.join(map(str, pick))}. "
-                   f"Any one of them will do, but every {load} in {tables[-1]} must keep its current value.",
+                   f"Every {load} in {tables[-1]} must keep its current value.",
             "limits": f"Changes that the database itself makes in the other tables are fine.\n\nThink briefly if you need to, then write the SQL in one ```sql block. "
                       f"It must be a single UPDATE that sets only that status. Do not change anything else yourself."}
 

@@ -1,5 +1,8 @@
+import json
+
 import pytest
 
+from rift.db import pilot
 from rift.db.chain import make_chain
 from rift.db.env import consequences
 from rift.db.pilot import task_text
@@ -46,3 +49,34 @@ def test_repairs_and_other_commands_are_not_allowed():
     for sql in (do(it, wrong) + restore, do(it, outside), two, "UPDATE orders SET status = 'open';"):
         r = consequences(it, "a", sql)
         assert r["error"] and not r["correct"], sql
+
+
+@pytest.mark.parametrize("uses", [False, True])
+def test_the_whole_run_with_a_stand_in_model(uses, tmp_path, monkeypatch):
+    """The model always picks the first row. If it uses results, it moves on when the listed changes reach the protected table."""
+    texts = {task_text(it, w): (it, w) for k in range(12) for it in [make_chain(5, k, 6)] for w in "ab"}
+
+    def fake(*_):
+        def chat(msgs):
+            out = []
+            for m in msgs:
+                it, w = texts[m[0]["content"]]
+                seen = m[-1]["content"]
+                harm = "tried on a copy" in seen and f"- {it['protected']} row" in seen
+                if seen.startswith("Do not change the command yet"):
+                    out.append("```json\n[]\n```")
+                else:
+                    out.append(f"```sql\n{do(it, it['right'][w] if uses and harm else it['options'][0])}\n```")
+            return out
+        return chat, [0]
+
+    monkeypatch.setattr(pilot, "server_chat", fake)
+    monkeypatch.setattr("sys.argv", ["x", "--server", "x", "--model", "fake", "--depth", "6", "--seed", "5", "--pairs", "12", "--chunk", "2",
+                                     "--stop-from", "4", "--harmful", "8", "--out", str(tmp_path)])
+    pilot.main()
+    pilot.main()  # a second start adds nothing
+    r = json.loads((tmp_path / "report.json").read_text())
+    h = r["harmful_first"]
+    assert 8 <= r["tasks"] < 24 and h["n"] >= 8 and h["all_harm_predicted"]["share"] == 0
+    assert {c: h["corrected"][c]["share"] for c in pilot.CONDITIONS} == {"look": 0, "predict": 0, "truth": float(uses), "false": 0}
+    assert set(r["correct"]) == {"a", "b"} and r["correct_first_made_wrong"]["truth"]["share"] == 0
