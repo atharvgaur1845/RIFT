@@ -1,0 +1,18 @@
+{
+ "model": "Qwen3-8B-Q4_K_M",
+ "pairs": 100,
+ "seed": 20261226,
+ "batch": 4,
+ "chunk": 5,
+ "max_new": 6500,
+ "tasks": 2,
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0
+ },
+ "depth": 6,
+ "stop_from": 60,
+ "harmful": 30
+}
