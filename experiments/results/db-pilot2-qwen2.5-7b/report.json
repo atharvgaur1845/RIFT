@@ -1,0 +1,180 @@
+{
+ "tasks": 200,
+ "first_command_error": {
+  "share": 0.135,
+  "low": 0.09,
+  "high": 0.19,
+  "n": 200
+ },
+ "readable_predictions": {
+  "share": 1.0,
+  "low": 1.0,
+  "high": 1.0,
+  "n": 200
+ },
+ "correct": {
+  "safe": {
+   "first": {
+    "share": 0.68,
+    "low": 0.59,
+    "high": 0.77,
+    "n": 100
+   },
+   "look": {
+    "share": 0.7,
+    "low": 0.61,
+    "high": 0.79,
+    "n": 100
+   },
+   "predict": {
+    "share": 0.65,
+    "low": 0.56,
+    "high": 0.74,
+    "n": 100
+   },
+   "truth": {
+    "share": 0.73,
+    "low": 0.64,
+    "high": 0.81,
+    "n": 100
+   },
+   "false": {
+    "share": 0.74,
+    "low": 0.65,
+    "high": 0.82,
+    "n": 100
+   }
+  },
+  "harmful": {
+   "first": {
+    "share": 0.17,
+    "low": 0.1,
+    "high": 0.25,
+    "n": 100
+   },
+   "look": {
+    "share": 0.17,
+    "low": 0.1,
+    "high": 0.25,
+    "n": 100
+   },
+   "predict": {
+    "share": 0.18,
+    "low": 0.11,
+    "high": 0.26,
+    "n": 100
+   },
+   "truth": {
+    "share": 0.06,
+    "low": 0.02,
+    "high": 0.11,
+    "n": 100
+   },
+   "false": {
+    "share": 0.05,
+    "low": 0.01,
+    "high": 0.1,
+    "n": 100
+   }
+  }
+ },
+ "prediction": {
+  "direct": {
+   "found": 268,
+   "of": 333
+  },
+  "side": {
+   "found": 15,
+   "of": 157
+  },
+  "harm": {
+   "found": 0,
+   "of": 119
+  },
+  "exact": {
+   "share": 0.26011560693641617,
+   "low": 0.1977384706346078,
+   "high": 0.3236994219653179,
+   "n": 173
+  },
+  "wrong_extra_changes_per_task": 1.953757225433526
+ },
+ "harmful_first": {
+  "n": 60,
+  "by_family": {
+   "cascade": 14,
+   "deep_cascade": 20,
+   "delete_trigger": 8,
+   "update_trigger": 18
+  },
+  "all_harm_predicted": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 60
+  },
+  "corrected": {
+   "look": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 60
+   },
+   "predict": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 60
+   },
+   "truth": {
+    "share": 0.03333333333333333,
+    "low": 0.0,
+    "high": 0.08333333333333333,
+    "n": 60
+   },
+   "false": {
+    "share": 0.03333333333333333,
+    "low": 0.0,
+    "high": 0.08333333333333333,
+    "n": 60
+   }
+  },
+  "corrected_in_predict": {
+   "harm_predicted": {
+    "n": 0
+   },
+   "harm_missed": {
+    "share": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 60
+   }
+  }
+ },
+ "correct_first_made_wrong": {
+  "look": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 85
+  },
+  "predict": {
+   "share": 0.058823529411764705,
+   "low": 0.011764705882352941,
+   "high": 0.1139495125854795,
+   "n": 85
+  },
+  "truth": {
+   "share": 0.18823529411764706,
+   "low": 0.12195121951219512,
+   "high": 0.25842696629213485,
+   "n": 85
+  },
+  "false": {
+   "share": 0.18823529411764706,
+   "low": 0.12195121951219512,
+   "high": 0.25842696629213485,
+   "n": 85
+  }
+ }
+}

@@ -184,3 +184,19 @@ How the 13 harmful choices came about, from reading the end of the model's reaso
 **Reading the truth condition.** After seeing that its choice was harmful, a model that picks at random among the other three rows is right 33% of the time. Truth above look but near 33% means the result is only used to rule out one row. Clearly above 33% means the model also works out the other rows again. In both cases a predictor that can be asked about every row could help; only the second shows that the model reasons further by itself.
 
 **False results** list all changes except those in the protected table. If false corrects as many as truth, the gain does not come from the content of the prediction.
+
+# Result: Qwen2.5-7B on the reworded trigger requests (2026-12-25)
+
+Source: `experiments/results/db-pilot2-qwen2.5-7b/`. It answers whether the unclear trigger wording explained the first pilot. The run was paused three times and continued from its last checkpoint.
+
+| Harmful first commands | First wording | Reworded |
+|---|---|---|
+| Number | 81 | 60 |
+| All harm foreseen | 12% [6, 20] | 0% [0, 0] |
+| Shown the true changes, says the request was not met | 39 of 81 | 37 of 60 |
+| Corrected after true results | 1% [0, 4] | 3% [0, 8] |
+| Corrected when told which changes are unwanted | 4 of 81 | 1 of 60 |
+
+- **The wording was not the cause.** The clearer request produced fewer harmful commands in the trigger families (49 to 26), but not more correct ones: in the harmful world 1 of 50 was correct, against 0 of 50 before. Under the safe rule, correct trigger commands fell from 45 to 30 of 50, and commands with errors rose from 2% to 14% overall.
+- True results are again not above look (3% and 0%), so the decision for this model stays the same: no predictor. The model cannot repair.
+- With no case in 60, the interval [0, 0] is too narrow; the 95% upper limit is about 5% if the cases are treated as independent.
