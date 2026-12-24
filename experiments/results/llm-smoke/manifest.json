@@ -1,0 +1,85 @@
+{
+ "items_sha256": "164cfd2f48be37ec190519293db3fa80e3bd55c4135a5f547bb7c5c3254489df",
+ "items": 32,
+ "primary_items": 12,
+ "primary_by_chain_length": {
+  "1": 4,
+  "2": 4,
+  "3": 2,
+  "4": 2
+ },
+ "primary_by_operator_change": {
+  "0:absdiff": 1,
+  "0:max": 1,
+  "0:mul": 2,
+  "0:sub": 2,
+  "1:add": 2,
+  "1:mul": 1,
+  "2:add": 2,
+  "2:min": 1
+ },
+ "primary_better_program_under_standard_rules": {
+  "A": 6,
+  "B": 6
+ },
+ "symbols": {
+  "familiar": [
+   "+",
+   "-",
+   "*"
+  ],
+  "novel": [
+   "⊕",
+   "⊗",
+   "⊙"
+  ],
+  "label": [
+   "op_17",
+   "op_42",
+   "op_83"
+  ],
+  "word": [
+   "dax",
+   "wug",
+   "fep"
+  ]
+ },
+ "opaque_assignments": {
+  "label": {
+   "op_17 op_42 op_83": 2,
+   "op_17 op_83 op_42": 2,
+   "op_42 op_17 op_83": 2,
+   "op_42 op_83 op_17": 2,
+   "op_83 op_17 op_42": 2,
+   "op_83 op_42 op_17": 2
+  },
+  "word": {
+   "dax fep wug": 2,
+   "dax wug fep": 2,
+   "fep dax wug": 2,
+   "fep wug dax": 2,
+   "wug dax fep": 2,
+   "wug fep dax": 2
+  }
+ },
+ "requests": {
+  "direct": {
+   "count": 152,
+   "sha256": "2bc6673cedc487fd87d505e0d0460c9eff1127e7d549ee21dfc3afdfd24b4e69",
+   "by_surface": {
+    "familiar": 88,
+    "novel": 64
+   }
+  },
+  "reason": {
+   "count": 248,
+   "sha256": "e1dcd20edf2e93653366b0294c915f16a7402200afb499aebc931c0021412b05",
+   "by_surface": {
+    "familiar": 112,
+    "label": 24,
+    "novel": 88,
+    "word": 24
+   }
+  }
+ }
+}

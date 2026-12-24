@@ -8,7 +8,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .items import item_depth
+from .checks import MODELS, read, sha, verify_data
+from .items import OPAQUE, is_primary, item_depth, requests, transformation
+from .stats import boot, cluster_boot, holm, random_effects
 
 SIDES, SURFACES = ("standard", "altered"), ("familiar", "novel")
 
@@ -60,14 +62,6 @@ def table(items: list[dict], rows: list[dict], mode: str, need_default: bool = T
             "unparsed": bad / len(rows), "truncated": cut / len(rows)}
 
 
-def boot(stat, n: int, reps: int = 5000, seed: int = 0) -> dict:
-    rng = np.random.default_rng(seed)
-    b = np.array([stat(rng.integers(0, n, n)) for _ in range(reps)])
-    lo, hi = np.nanpercentile(b, [2.5, 97.5])
-    p = min(1.0, 2 * (min((b <= 0).sum(), (b >= 0).sum()) + 1) / (reps + 1))
-    return {"value": float(stat(np.arange(n))), "low": float(lo), "high": float(hi), "p": float(p)}
-
-
 def matched_gap(rev: np.ndarray, rev_depth: np.ndarray, sta: np.ndarray, sta_depth: np.ndarray, reps: int = 5000) -> dict:
     """Stable minus reversal accuracy within each depth, weighted by the depths of reversals."""
     rng = np.random.default_rng(0)
@@ -81,6 +75,14 @@ def matched_gap(rev: np.ndarray, rev_depth: np.ndarray, sta: np.ndarray, sta_dep
             "reversals_covered": float(np.isin(rev_depth, ds).mean())}
 
 
+def across_changes(items: list[dict], did: np.ndarray) -> dict:
+    """L1 with uncertainty over operator changes, not only over items."""
+    group = ["{}:{}".format(*transformation(it)) for it in items]
+    g = np.array(group)
+    return {"cluster_bootstrap": cluster_boot(did, g), "random_effects": random_effects(did, g),
+            "by_operator_change": {k: {"L1": float(did[g == k].mean()), "n": int((g == k).sum())} for k in sorted(set(group))}}
+
+
 def primary(items: list[dict], rows: list[dict], mode: str) -> dict:
     """L1 on operator reversals, with each condition, each chain length, and values apart from choices."""
     t = table(items, rows, mode, need_default=False)
@@ -89,7 +91,7 @@ def primary(items: list[dict], rows: list[dict], mode: str) -> dict:
     grid = lambda x: {f"{s}/{f}": None if np.isnan(x[:, i, j]).all() else float(np.nanmean(x[:, i, j]))
                       for i, s in enumerate(SIDES) for j, f in enumerate(SURFACES)}
     return {"n": len(items), "unparsed": t["unparsed"], "truncated": t["truncated"],
-            "L1_did": boot(lambda i: did[i].mean(), len(did)),
+            "L1_did": boot(lambda i: did[i].mean(), len(did)), "L1_across_operator_changes": across_changes(items, did),
             "by_depth": {int(d): {"L1": float(did[depth == d].mean()), "n": int((depth == d).sum()), "choice": grid(o[depth == d])}
                          for d in np.unique(depth)},
             "choice_correct": grid(o), "both_correct": dict(zip(SURFACES, map(float, o.all(1).mean(0)))),
@@ -99,12 +101,17 @@ def primary(items: list[dict], rows: list[dict], mode: str) -> dict:
 
 def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
     """Primary contrast on all operator reversals; everything else on the balanced core items."""
-    is_primary = {it["id"] for it in items if it["kind"] == "operator" and it["type"] == "reversal"}
-    prim = [it for it in items if it["id"] in is_primary]
-    pick = lambda k: [r for r in rows if r["id"] in is_primary and r["rules"] == "given" and r["template"] == k]
+    prim = [it for it in items if is_primary(it)]
+    ids = {it["id"] for it in prim}
+
+    def pick(template: int, other: str = "novel") -> list[dict]:
+        """Rows for the primary contrast, with the chosen symbol set in the "novel" position."""
+        return [r | {"surface": "novel" if r["surface"] == other else r["surface"]} for r in rows if r["id"] in ids and
+                r["rules"] == "given" and r["template"] == template and r["surface"] in ("familiar", other)]
+
     items = [it for it in items if it.get("set") != "extra"]
     core = {it["id"] for it in items}
-    t = table(items, [r for r in rows if r["id"] in core and r["template"] == 1], mode)
+    t = table(items, [r for r in rows if r["id"] in core and r["template"] == 1 and r["surface"] in SURFACES], mode)
     col = lambda k: np.array([it[k] for it in items])
     kind, typ, length, depth = col("kind"), col("type"), col("length"), np.array([item_depth(it) for it in items])
     ok, both = t["ok"], t["ok"].all(1)
@@ -129,6 +136,7 @@ def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
     return {
         "unparsed": t["unparsed"], "truncated": t["truncated"], "L1_did": first["L1_did"],
         "primary": first, "primary_second_wording": primary(prim, pick(2), mode) if mode == "reason" else None,
+        "opaque_labels": {k: primary(prim, pick(1, k), mode) for k in OPAQUE} if mode == "reason" else None,
         "cells": cells, "by_depth": by_depth,
         "default_choice_matches_standard": float(t["default"].mean()),
         "L2_stable_minus_reversal_both_familiar": boot(rng_pair, max(nr, len(sta))),
@@ -139,33 +147,48 @@ def analyse(items: list[dict], rows: list[dict], mode: str) -> dict:
     }
 
 
-def holm(ps: list[float]) -> list[float]:
-    order, out, run = np.argsort(ps), [0.0] * len(ps), 0.0
-    for r, i in enumerate(order):
-        run = max(run, min(1.0, ps[i] * (len(ps) - r)))
-        out[i] = run
-    return out
+def check_complete(rows: list[dict], items: list[dict], mode: str) -> None:
+    want = {r["req"]: sha(r["prompt"])[:16] for r in requests(items, mode)}
+    if len(rows) != len(want) or {r["req"]: r["prompt_sha"] for r in rows} != want:
+        raise ValueError(f"{mode}: responses do not cover every request exactly once")
+
+
+def correct_p(reason: dict, planned: list[str]) -> None:
+    """Holm over every planned model. A model without results counts as p = 1, so the correction never gets easier."""
+    ps = holm([reason[m]["L1_did"]["p"] if m in reason else 1.0 for m in planned])
+    fam = [(m, k) for m in planned for k in OPAQUE]
+    ps2 = holm([reason[m]["opaque_labels"][k]["L1_did"]["p"] if m in reason else 1.0 for m, k in fam])
+    for m, p in zip(planned, ps):
+        if m in reason:
+            reason[m]["L1_did"]["p_holm"] = p
+    for (m, k), p in zip(fam, ps2):  # a separate, secondary family
+        if m in reason:
+            reason[m]["opaque_labels"][k]["L1_did"]["p_holm_secondary"] = p
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("root", type=Path, help="holds items.jsonl and <model>/<mode>.jsonl")
+    ap.add_argument("root", type=Path, help="holds items.jsonl, manifest.json and <model>/<mode>.jsonl")
     a = ap.parse_args()
-    read = lambda p: [json.loads(x) for x in p.read_text().splitlines()]
+    verify_data(a.root)
+    planned = [k for k, m in MODELS.items() if m["role"] == "main"]
     items, rep = read(a.root / "items.jsonl"), {}
-    for f in sorted(a.root.glob("*/*.jsonl")):
-        rep.setdefault(f.stem, {})[f.parent.name] = analyse(items, read(f), f.stem)
-    if rep.get("reason"):
-        names = list(rep["reason"])
-        for n, p in zip(names, holm([rep["reason"][m]["L1_did"]["p"] for m in names])):
-            rep["reason"][n]["L1_did"]["p_holm"] = p
-    (a.root / "report.json").write_text(json.dumps(rep, indent=1))
+    for name in planned:
+        for mode in ("direct", "reason"):
+            if (f := a.root / name / f"{mode}.jsonl").exists():
+                check_complete(rows := read(f), items, mode)
+                rep.setdefault(mode, {})[name] = analyse(items, rows, mode)
+    correct_p(rep.get("reason", {}), planned)
+    missing = [m for m in planned if m not in rep.get("reason", {})]
+    (a.root / "report.json").write_text(json.dumps({"models_missing": missing} | rep, indent=1))
+    if missing:
+        print("PROVISIONAL, no results yet for:", ", ".join(missing))
     for mode, models in rep.items():
         for name, r in models.items():
             print(f"\n{name} [{mode}] unparsed={r['unparsed']:.1%} truncated={r['truncated']:.1%} L1={r['L1_did']}")
-            for label in ("primary", "primary_second_wording"):
-                if r[label]:
-                    print(f"  {label}:", json.dumps({k: v for k, v in r[label].items() if k != "by_depth"}))
+            for label, p in {"primary": r["primary"], "second wording": r["primary_second_wording"], **(r["opaque_labels"] or {})}.items():
+                if p:
+                    print(f"  {label}:", json.dumps({k: v for k, v in p.items() if k != "by_depth"}))
             for c in r["cells"]:
                 print("  {type:9}{kind:9} L{length} {surface:9} std={standard:.2f} alt={altered:.2f} both={both:.2f} n={n}".format(**c))
             for c in r["by_depth"]:

@@ -1,0 +1,6 @@
+{
+ "qwen2.5-3b": {"role": "main", "repo": "Qwen/Qwen2.5-3B-Instruct", "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1", "dir": "rift/models/Qwen2.5-3B-Instruct"},
+ "qwen3-8b": {"role": "main", "repo": "Qwen/Qwen3-8B", "revision": "b968826d9c46dd6066d109eabc6255188de91218", "dir": "rift/models/Qwen3-8B"},
+ "qwen2.5-14b": {"role": "main", "repo": "Qwen/Qwen2.5-14B-Instruct", "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8", "dir": "rift/models/Qwen2.5-14B-Instruct"},
+ "qwen2.5-7b": {"role": "smoke", "repo": "Qwen/Qwen2.5-7B-Instruct", "revision": null, "dir": "models/Qwen2.5-7B-Instruct"}
+}

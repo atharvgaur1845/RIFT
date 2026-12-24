@@ -1,0 +1,92 @@
+{
+ "items_sha256": "fc4b2be5ba0cf097f86735a96b1fa5d2f09f808aee8e2f7814fe424b64c8a7ec",
+ "items": 1800,
+ "primary_items": 800,
+ "primary_by_chain_length": {
+  "1": 218,
+  "2": 243,
+  "3": 179,
+  "4": 160
+ },
+ "primary_by_operator_change": {
+  "0:absdiff": 73,
+  "0:max": 48,
+  "0:min": 48,
+  "0:mul": 48,
+  "0:sub": 70,
+  "1:absdiff": 28,
+  "1:add": 69,
+  "1:max": 34,
+  "1:min": 55,
+  "1:mul": 66,
+  "2:absdiff": 54,
+  "2:add": 56,
+  "2:max": 57,
+  "2:min": 44,
+  "2:sub": 50
+ },
+ "primary_better_program_under_standard_rules": {
+  "A": 400,
+  "B": 400
+ },
+ "symbols": {
+  "familiar": [
+   "+",
+   "-",
+   "*"
+  ],
+  "novel": [
+   "⊕",
+   "⊗",
+   "⊙"
+  ],
+  "label": [
+   "op_17",
+   "op_42",
+   "op_83"
+  ],
+  "word": [
+   "dax",
+   "wug",
+   "fep"
+  ]
+ },
+ "opaque_assignments": {
+  "label": {
+   "op_17 op_42 op_83": 134,
+   "op_17 op_83 op_42": 134,
+   "op_42 op_17 op_83": 133,
+   "op_42 op_83 op_17": 133,
+   "op_83 op_17 op_42": 133,
+   "op_83 op_42 op_17": 133
+  },
+  "word": {
+   "dax fep wug": 134,
+   "dax wug fep": 134,
+   "fep dax wug": 133,
+   "fep wug dax": 133,
+   "wug dax fep": 133,
+   "wug fep dax": 133
+  }
+ },
+ "requests": {
+  "direct": {
+   "count": 8400,
+   "sha256": "1e2c4a7d0fe47ec77147ccd5609ac063134b45006291a9855514dbc53055647f",
+   "by_surface": {
+    "familiar": 4800,
+    "novel": 3600
+   }
+  },
+  "reason": {
+   "count": 14800,
+   "sha256": "db7e015bcb3c8daaa36a43e816d83a21639408934bb1354a8bea870fa3bef143",
+   "by_surface": {
+    "familiar": 6400,
+    "label": 1600,
+    "novel": 5200,
+    "word": 1600
+   }
+  }
+ }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,8 @@ from ..semantics import CLAUSE_SIZES, M, N_VARS, PRIMS, execute
 STANDARD = np.array([0, 1, 2, 0, 0], np.int8)  # add, sub, mul, overwrite, forward
 VARS = "abcd"
 SYMBOLS = {"familiar": "+-*", "novel": "⊕⊗⊙"}
+# Secondary check: made-up labels. Which label stands for which operator is balanced across items (see opaque_symbols).
+OPAQUE = {"label": ("op_17", "op_42", "op_83"), "word": ("dax", "wug", "fep")}
 MEANING = {
     "add": "the sum of x and y, modulo 10",
     "sub": "x minus y, modulo 10 (so 2 minus 5 gives 7)",
@@ -45,6 +48,24 @@ def chain(rule: list[int], prog: list[list[int]], target: int) -> int:
 def item_depth(it: dict) -> int:
     """Deepest of the four outcomes (two programs under two rule systems)."""
     return max(chain(r, p, it["target"]) for r in it["rules"].values() for p in it["programs"])
+
+
+def is_primary(it: dict) -> bool:
+    return it["kind"] == "operator" and it["type"] == "reversal"
+
+
+def transformation(it: dict) -> tuple[int, str]:
+    """The operator change an item tests: which symbol position changed, and its new meaning."""
+    old, new = it["rules"]["standard"], it["rules"]["altered"]
+    (c,) = (k for k in range(5) if old[k] != new[k])
+    return c, PRIMS[new[c]] if c < 3 else str(new[c])
+
+
+def opaque_symbols(items: list[dict]) -> dict[str, dict[str, tuple[str, ...]]]:
+    """Labels for each primary item. All 6 assignments are used equally often: overall, within each operator change,
+    and within each chain length of an operator change (up to one item)."""
+    order = sorted((it for it in items if is_primary(it)), key=lambda it: (transformation(it), item_depth(it), it["id"]))
+    return {it["id"]: {name: list(permutations(labels))[k % 6] for name, labels in OPAQUE.items()} for k, it in enumerate(order)}
 
 
 def _chunk(seed: list[int], length: int, n: int = 20_000):
@@ -116,8 +137,13 @@ def make_extra(seed: int, per_depth: int, length: int = 4) -> list[dict]:
     raise RuntimeError(f"could not fill {need}")
 
 
-def rule_text(rule: list[int], surface: str) -> str:
-    sym = SYMBOLS[surface]
+def _symbols(surface) -> tuple[str, ...]:
+    """A surface is a name in SYMBOLS or the three symbols themselves."""
+    return tuple(SYMBOLS[surface] if isinstance(surface, str) else surface)
+
+
+def rule_text(rule: list[int], surface) -> str:
+    sym = _symbols(surface)
     lines = ["Every value is a single digit from 0 to 9."]
     lines += [f"`x {s} y` means {MEANING[PRIMS[p]]}." for s, p in zip(sym, rule[:3])]
     lines.append("`v = e` replaces the value of v with the value of e." if rule[3] == 0 else
@@ -127,12 +153,13 @@ def rule_text(rule: list[int], surface: str) -> str:
     return "\n".join(f"{i}. {t}" for i, t in enumerate(lines, 1))
 
 
-def program_text(prog: list[list[int]], surface: str) -> str:
-    lines = [f"{VARS[d]} = {VARS[y]} {SYMBOLS[surface][s]} {VARS[z]}" for d, y, s, z in prog if d >= 0]
+def program_text(prog: list[list[int]], surface) -> str:
+    sym = _symbols(surface)
+    lines = [f"{VARS[d]} = {VARS[y]} {sym[s]} {VARS[z]}" for d, y, s, z in prog if d >= 0]
     return "\n".join(lines) or "(no statements)"
 
 
-def prompt(item: dict, side: str, surface: str, mode: str, rules_shown: bool = True) -> str:
+def prompt(item: dict, side: str, surface, mode: str, rules_shown: bool = True) -> str:
     v = VARS[item["target"]]
     start = ", ".join(f"{n} = {x}" for n, x in zip(VARS, item["state"]))
     head = ("Two short programs are written in a small language. These are the complete rules of the language. "
@@ -168,19 +195,30 @@ def prompt_v2(item: dict, side: str, surface: str) -> str:
             f"FINAL A: <value of {v} after A>\nFINAL B: <value of {v} after B>\nANSWER: <A or B>")
 
 
-def requests(items: list[dict], mode: str):
-    """Every prompt for one response mode, with its condition key."""
+def _requests(items: list[dict], mode: str):
     for it in items:
-        primary = it["kind"] == "operator" and it["type"] == "reversal"
         for surface in SYMBOLS:
             for side in ("standard", "altered"):
                 key = {"id": it["id"], "side": side, "surface": surface, "rules": "given"}
                 yield key | {"template": 1, "prompt": prompt(it, side, surface, mode)}
-                if mode == "reason" and primary:  # second wording, for the primary contrast only
+                if mode == "reason" and is_primary(it):  # second wording, for the primary contrast only
                     yield key | {"template": 2, "prompt": prompt_v2(it, side, surface)}
         if it.get("set") != "extra":  # without rules both sides give the same prompt, so it is asked once
             yield {"id": it["id"], "side": "none", "surface": "familiar", "rules": "omitted", "template": 1,
                    "prompt": prompt(it, "standard", "familiar", mode, False)}
+    if mode == "reason":  # made-up labels, for the primary contrast only
+        chosen = opaque_symbols(items)
+        for it in filter(is_primary, items):
+            for surface, sym in chosen[it["id"]].items():
+                for side in ("standard", "altered"):
+                    yield {"id": it["id"], "side": side, "surface": surface, "rules": "given", "template": 1,
+                           "prompt": prompt(it, side, sym, mode), "symbols": list(sym)}
+
+
+def requests(items: list[dict], mode: str):
+    """Every prompt for one response mode, with its condition key and a stable request id."""
+    for r in _requests(items, mode):
+        yield {"req": "|".join(str(r[k]) for k in ("id", "side", "surface", "rules", "template"))} | r
 
 
 if __name__ == "__main__":
