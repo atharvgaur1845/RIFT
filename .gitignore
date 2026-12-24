@@ -7,3 +7,4 @@ __pycache__/
 *.safetensors
 .env
 /experiments/results/**/*.pt
+/experiments/results/**/raw*.jsonl

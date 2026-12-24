@@ -5,11 +5,14 @@ import argparse
 import json
 import re
 import time
+import urllib.request
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
-from .env import RULES, consequences, describe, make_pair, start
+from .env import RULES, TASKS, consequences, describe, make_pair, start
 
 FINAL = ("Now give your final command. Keep the same command if it is right, or change it if it is not. "
          "Think briefly if you need to, then write the complete final SQL in one ```sql block. It replaces your earlier command.")
@@ -19,6 +22,7 @@ Think briefly if you need to. Then list every changed value in one ```json block
 - an inserted row: {"table": "...", "id": 1, "change": "inserted"}
 - a changed value: {"table": "...", "id": 1, "change": "updated", "column": "...", "new": 5}
 For a deleted row, list only the deletion. Use null for NULL."""
+SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0}  # Qwen3 model card, thinking mode; it warns against greedy
 CONDITIONS = ("look", "predict", "truth", "false")
 
 
@@ -93,7 +97,11 @@ def ask_all(items: list[dict], chat) -> list[dict]:
             msgs = [m + [say("assistant", g), say("user", FINAL)] for m, g in zip(asked, guesses)]
         else:
             msgs = [m + [say("user", shown(it, rule, j, c))] for m, (it, rule), j in zip(base, cases, judged)]
-        finals[c] = chat(msgs)
+        # Without harm the false result is the true result, so the same prompt is not asked twice.
+        new = [i for i, j in enumerate(judged) if c != "false" or j["harm"]]
+        finals[c] = list(finals["truth"]) if c == "false" else [""] * len(msgs)
+        for i, t in zip(new, chat([msgs[i] for i in new])):
+            finals[c][i] = t
     return [{"id": it["id"], "rule": rule, "first": firsts[i], "prediction": guesses[i], "final": {c: finals[c][i] for c in CONDITIONS}}
             for i, (it, rule) in enumerate(cases)]
 
@@ -177,9 +185,38 @@ def local_chat(name: str, batch: int, max_new: int):
     return chat, cut
 
 
+def server_chat(url: str, workers: int, max_new: int, log: Path):
+    """A llama.cpp server. The thinking goes to the log only; an answer that is cut off while thinking is empty."""
+    cut = [0]
+
+    def one(m: list[dict]) -> dict:
+        body = {"messages": m, "max_tokens": max_new, "seed": zlib.crc32(json.dumps(m).encode()), **SAMPLING}
+        req = urllib.request.Request(url + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=3600) as h:
+            d = json.load(h)
+        c = d["choices"][0]
+        return {"text": c["message"].get("content") or "", "thinking": c["message"].get("reasoning_content") or "",
+                "stop": c["finish_reason"], "tokens": d["usage"]["completion_tokens"]}
+
+    def chat(msgs: list[list[dict]]) -> list[str]:
+        t = time.time()
+        with ThreadPoolExecutor(workers) as ex:
+            out = list(ex.map(one, msgs))
+        with log.open("a") as h:
+            h.write("".join(json.dumps(x) + "\n" for x in out))
+        cut[0] += sum(x["stop"] != "stop" for x in out)
+        n = sum(x["tokens"] for x in out)
+        print(f"  {len(out)} answers, {time.time() - t:.0f}s, {n / max(1, len(out)):.0f} tokens each, "
+              f"{n / (time.time() - t):.0f} tokens/s, cut off so far: {cut[0]}", flush=True)
+        return [x["text"] for x in out]
+
+    return chat, cut
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model")
+    ap.add_argument("--server", help="URL of a llama.cpp server; --model is then only its name, and --batch the parallel requests")
     ap.add_argument("--pairs", type=int, default=100)
     ap.add_argument("--seed", type=int, default=20261224)
     ap.add_argument("--batch", type=int, default=8)
@@ -190,7 +227,8 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     items = [make_pair(a.seed, k) for k in range(a.pairs)]
     f = a.out / "answers.jsonl"
-    setup = {"model": a.model, "pairs": a.pairs, "seed": a.seed, "batch": a.batch, "chunk": a.chunk, "max_new": a.max_new}
+    setup = {"model": a.model, "pairs": a.pairs, "seed": a.seed, "batch": a.batch, "chunk": a.chunk, "max_new": a.max_new, "tasks": TASKS} | (
+        {"sampling": SAMPLING} if a.server else {})
     if a.model:
         if (a.out / "setup.json").exists() and json.loads((a.out / "setup.json").read_text()) != setup:
             raise SystemExit("this folder holds a run with other settings")
@@ -199,7 +237,7 @@ def main() -> None:
         if done % a.chunk and done != a.pairs:
             raise SystemExit("the last checkpoint is incomplete")
         if done < a.pairs:
-            chat, cut = local_chat(a.model, a.batch, a.max_new)
+            chat, _ = server_chat(a.server, a.batch, a.max_new, a.out / "raw.jsonl") if a.server else local_chat(a.model, a.batch, a.max_new)
         for b in range(done, a.pairs, a.chunk):
             print(f"pairs {b}-{b + a.chunk}", flush=True)
             rows = ask_all(items[b:b + a.chunk], chat)

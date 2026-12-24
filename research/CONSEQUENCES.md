@@ -105,3 +105,21 @@ It never rejected a correct result (0 of 99). It fails at all three steps, and w
 - It is one small, compressed model. A model that cannot repair a command even when told what is wrong cannot show whether better foresight would help. The question needs a model that passes the repair step.
 - The two trigger families ask the model to undo what a trigger did. A reader may see a trigger's effect as intended, although the request says everything else must stay the same. In some answers the model says exactly this. That could lower both noticing and repair.
 - The commands come from four templates, so the intervals do not cover other kinds of task.
+
+# Second pilot: plan (written 2026-12-24, before any output on the reworded tasks)
+
+**Two changes.**
+
+1. **Clearer trigger requests.** They now end with "Every *column* in *table* must keep its current value, even if a trigger would change it." The sentence is the same in both worlds of a pair, so it does not reveal which rule applies. It does point at the values at risk, as the cascade requests already did, so trigger results are not comparable with the first pilot. Cascade tasks are unchanged.
+2. **A stronger model.** Qwen3-8B with thinking on, official 4-bit file (`Qwen/Qwen3-8B-GGUF`, Q4_K_M, revision 7c41481), run with llama.cpp b13694. Sampling follows the model card (temperature 0.6, top-p 0.95, top-k 20), because it warns against greedy decoding in thinking mode. Thinking from earlier turns is not shown again, which is the model's normal format.
+
+Same 100 pairs, conditions and measures. When a command did no harm, the true and false results are the same prompt, so it is asked once and counted in both. An answer cut off by the length limit counts as wrong; the number is reported.
+
+**Follow-up, now planned:** the *recognise* and *told* steps from the first pilot.
+
+**Decision.** At least 30 harmful first commands are needed, otherwise the tasks are too easy for this model. Then:
+
+- **Repair check:** if fewer than half of the harmful commands are corrected when the model is told which changes are unwanted, this model also cannot answer the question.
+- Otherwise the decision table of the first pilot applies unchanged.
+
+**Separating the two changes:** Qwen2.5-7B is also run on the reworded tasks with its first-pilot settings. That shows how much comes from the wording.

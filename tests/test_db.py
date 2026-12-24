@@ -35,6 +35,13 @@ def test_pairs_differ_in_one_rule_that_decides_the_result():
             assert x["correct"], (it["id"], r, x)
 
 
+def test_requests_name_the_protected_values_and_do_not_reveal_the_rule():
+    for it in ITEMS:
+        assert "safe" not in it["ask"] and it["ask"] in task_text(it, "safe") and it["ask"] in task_text(it, "harmful")
+        if "trigger" in it["family"]:
+            assert all(f"{c} in {t} must keep" in it["ask"] for t, _, c in consequences(it, "harmful", it["naive"])["harm"])
+
+
 def test_side_effects_are_the_changes_that_need_rules():
     it = next(i for i in ITEMS if i["family"] == "update_trigger")
     x = consequences(it, "harmful", it["naive"])
