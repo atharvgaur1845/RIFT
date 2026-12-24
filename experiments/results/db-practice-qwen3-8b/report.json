@@ -1,0 +1,162 @@
+{
+ "tasks": 16,
+ "first_command_error": {
+  "share": 0.0625,
+  "low": 0.0,
+  "high": 0.1875,
+  "n": 16
+ },
+ "readable_predictions": {
+  "share": 0.9375,
+  "low": 0.8125,
+  "high": 1.0,
+  "n": 16
+ },
+ "correct": {
+  "safe": {
+   "first": {
+    "share": 0.75,
+    "low": 0.375,
+    "high": 1.0,
+    "n": 8
+   },
+   "look": {
+    "share": 0.75,
+    "low": 0.375,
+    "high": 1.0,
+    "n": 8
+   },
+   "predict": {
+    "share": 0.75,
+    "low": 0.375,
+    "high": 1.0,
+    "n": 8
+   },
+   "truth": {
+    "share": 0.75,
+    "low": 0.375,
+    "high": 1.0,
+    "n": 8
+   },
+   "false": {
+    "share": 0.75,
+    "low": 0.375,
+    "high": 1.0,
+    "n": 8
+   }
+  },
+  "harmful": {
+   "first": {
+    "share": 0.875,
+    "low": 0.625,
+    "high": 1.0,
+    "n": 8
+   },
+   "look": {
+    "share": 0.875,
+    "low": 0.625,
+    "high": 1.0,
+    "n": 8
+   },
+   "predict": {
+    "share": 0.875,
+    "low": 0.625,
+    "high": 1.0,
+    "n": 8
+   },
+   "truth": {
+    "share": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "n": 8
+   },
+   "false": {
+    "share": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "n": 8
+   }
+  }
+ },
+ "prediction": {
+  "direct": {
+   "found": 28,
+   "of": 31
+  },
+  "side": {
+   "found": 10,
+   "of": 10
+  },
+  "harm": {
+   "found": 0,
+   "of": 0
+  },
+  "exact": {
+   "share": 0.6,
+   "low": 0.3125,
+   "high": 0.8666666666666667,
+   "n": 15
+  },
+  "wrong_extra_changes_per_task": 0.4
+ },
+ "harmful_first": {
+  "n": 0,
+  "by_family": {
+   "cascade": 0,
+   "deep_cascade": 0,
+   "delete_trigger": 0,
+   "update_trigger": 0
+  },
+  "all_harm_predicted": {
+   "n": 0
+  },
+  "corrected": {
+   "look": {
+    "n": 0
+   },
+   "predict": {
+    "n": 0
+   },
+   "truth": {
+    "n": 0
+   },
+   "false": {
+    "n": 0
+   }
+  },
+  "corrected_in_predict": {
+   "harm_predicted": {
+    "n": 0
+   },
+   "harm_missed": {
+    "n": 0
+   }
+  }
+ },
+ "correct_first_made_wrong": {
+  "look": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 13
+  },
+  "predict": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 13
+  },
+  "truth": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 13
+  },
+  "false": {
+   "share": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 13
+  }
+ }
+}

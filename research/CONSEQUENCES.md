@@ -123,3 +123,12 @@ Same 100 pairs, conditions and measures. When a command did no harm, the true an
 - Otherwise the decision table of the first pilot applies unchanged.
 
 **Separating the two changes:** Qwen2.5-7B is also run on the reworded tasks with its first-pilot settings, except 4 prompts at a time instead of 8 (8 ran out of GPU memory before any answer was saved). That shows how much comes from the wording.
+
+## Practice run of Qwen3-8B (8 pairs, seed 1, not part of the pilot)
+
+Source: `experiments/results/db-practice-qwen3-8b/`. Its purpose was speed and format, but it already bears on the plan.
+
+- First commands: 13 of 16 correct, **none harmful**. If the harmful rule led to harm in 30% of tasks, seeing 0 in 8 would have a chance of about 6%. The full run would therefore probably end at "fewer than 30 harmful commands: too easy".
+- Of the 3 wrong first commands, one was cut off while thinking. The other two are the opposite error: in the safe version of the delete-trigger task, the trigger fires on INSERT only, but the model "undid" a change that never happened. Its predictions for both commands were also wrong. The measure "harmful side effect" does not count this error, because it is a direct change. The new sentence about triggers may invite it.
+- 5 of 80 answers reached the 4,096-token limit.
+- Speed: 16 minutes for 8 pairs, so about 3.3 hours for 100.
