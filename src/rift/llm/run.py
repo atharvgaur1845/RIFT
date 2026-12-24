@@ -21,6 +21,8 @@ from .items import OPAQUE, SYMBOLS, requests
 MAX_TOKENS = {"direct": 8, "reason": 1536}
 BATCH = 512
 MAX_UNPARSED = 0.25
+MEMORY_GIB = 64  # the same on every card, so the way requests are grouped does not depend on its size
+MAX_SEQS = 256
 STOPPED = 75  # exit code of --stop-after
 
 
@@ -85,6 +87,12 @@ def check_readable(rows: list[dict], mode: str) -> None:
             sys.exit(f"stopped: {bad:.1%} of the first batch has no readable answer")
 
 
+def memory_share() -> float:
+    import torch
+
+    return min(0.9, MEMORY_GIB * 2**30 / torch.cuda.get_device_properties(0).total_memory)
+
+
 def symbol_tokens(tokenizer) -> dict:
     """Token ids of every operator symbol, written after a space as in the prompts."""
     return {name: {s: tokenizer.encode(" " + s, add_special_tokens=False) for s in sym} for name, sym in (SYMBOLS | OPAQUE).items()}
@@ -113,15 +121,15 @@ def main() -> None:
 
     a.out_dir.mkdir(parents=True, exist_ok=True)
     shared = {"model": model_fingerprint(Path(a.model)), "items_sha256": manifest["items_sha256"], "vllm": __version__,
-              "batch": a.batch, "gpus": a.gpus, "temperature": 0, "seed": 0, "max_model_len": 4096}
+              "batch": a.batch, "gpus": a.gpus, "memory_gib": MEMORY_GIB, "max_seqs": MAX_SEQS, "temperature": 0, "seed": 0, "max_model_len": 4096}
     for mode in todo:
         same_settings(a.out_dir / f"{mode}.settings.json",
                       shared | {"mode": mode, "max_tokens": MAX_TOKENS[mode], "requests": manifest["requests"][mode]})
     qwen3 = "Qwen3" in a.model
     t = time.time()
     # Eager mode: torch.compile calls nvcc, which is not set up on the cluster.
-    llm = LLM(a.model, tensor_parallel_size=a.gpus, max_model_len=4096, gpu_memory_utilization=0.9, seed=0,
-              enforce_eager=True)
+    llm = LLM(a.model, tensor_parallel_size=a.gpus, max_model_len=4096, max_num_seqs=MAX_SEQS,
+              gpu_memory_utilization=memory_share(), seed=0, enforce_eager=True)
     load = time.time() - t
     (a.out_dir / "symbol_tokens.json").write_text(json.dumps(symbol_tokens(llm.get_tokenizer()), indent=1, ensure_ascii=False))
     asked = 0

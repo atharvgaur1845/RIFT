@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -29,8 +30,10 @@ from types import SimpleNamespace as NS
 __version__ = "fake"
 SamplingParams = lambda **k: NS(**k)
 class LLM:
-    def __init__(self, *a, enforce_eager, **k):
-        assert enforce_eager and os.environ["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
+    def __init__(self, *a, enforce_eager, gpu_memory_utilization, **k):
+        if os.environ.get("FAKE_BUSY"):
+            raise ValueError("Free memory on device cuda:0 is less than desired")
+        assert enforce_eager and gpu_memory_utilization == 0.5 and os.environ["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
     def get_tokenizer(self):
         return NS(encode=lambda s, add_special_tokens: list(s.encode()))
     def chat(self, msgs, params, chat_template_kwargs):
@@ -49,6 +52,8 @@ class LLM:
 def bench(tmp_path):
     (tmp_path / "fake").mkdir()
     (tmp_path / "fake/vllm.py").write_text(FAKE)
+    (tmp_path / "fake/torch.py").write_text("""from types import SimpleNamespace as NS
+cuda = NS(get_device_properties=lambda i: NS(total_memory=128 * 2**30))""")
     model = tmp_path / "model"
     model.mkdir()
     (model / "w.safetensors").write_bytes(b"12345678")
@@ -192,3 +197,48 @@ def test_each_symbol_set_gets_its_own_contrast(follows_rules_on, want):
         c = p["L1_across_operator_changes"]
         assert c["cluster_bootstrap"]["value"] == c["random_effects"]["value"] == p["L1_did"]["value"]
         assert sum(x["n"] for x in c["by_operator_change"].values()) == p["n"] == 40
+
+
+@pytest.fixture
+def cluster(bench):
+    """The real job script with stand-ins for the GPU, SLURM and vLLM."""
+    tmp, _ = bench
+    r = tmp / "scratch/rift"
+    for d in ("envs/llm/bin", "envs/python", "results", "logs"):
+        (r / d).mkdir(parents=True)
+    (tmp / "vllm-0.23.0.dist-info").mkdir()
+    (tmp / "vllm-0.23.0.dist-info/METADATA").write_text("Name: vllm\nVersion: 0.23.0\n")
+    shutil.copytree(ROOT / "experiments/results/llm-smoke", r / "results/llm-smoke")
+    shutil.copytree(tmp / "model", tmp / "scratch/models/Qwen2.5-7B-Instruct")
+    bin_ = tmp / "bin"
+    bin_.mkdir()
+    for path, text in {
+        r / "envs/llm/bin/python": f'PYTHONPATH="{tmp / "fake"}:{tmp}:$PYTHONPATH" exec {sys.executable} "$@"',
+        bin_ / "nvidia-smi": "echo ${FAKE_USED:-0}", bin_ / "scontrol": f'echo "$@" >> {tmp / "requeued"}'}.items():
+        path.write_text("#!/bin/bash\n" + text + "\n")
+        path.chmod(0o755)
+
+    def job(**env):
+        return subprocess.run(["bash", str(ROOT / "scripts/slurm/llm_diagnostic.sbatch"), "smoke", "qwen2.5-7b"], capture_output=True, text=True,
+                              env=os.environ | {"PATH": f"{bin_}:{os.environ['PATH']}", "SCRATCH": str(tmp / "scratch"), "RIFT_ROOT": str(ROOT),
+                                                "SLURM_JOB_ID": "7", "SETTLE": "0"} | env)
+
+    return tmp / "requeued", job
+
+
+def test_smoke_job_runs_from_start_to_finish(cluster):
+    requeued, job = cluster
+    r = job()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ALL_DONE" in r.stdout and '"different_texts": 0' in r.stdout and not requeued.exists()
+
+
+def test_job_requeues_only_when_someone_else_fills_the_gpu(cluster):
+    requeued, job = cluster
+    r = job(FAKE_BUSY="1", FAKE_USED="130000")
+    assert r.returncode == 1 and "GPU_BUSY\nREQUEUED" in r.stdout and requeued.read_text() == "requeue 7\n"
+    r = job(FAKE_BUSY="1", FAKE_USED="130000", SLURM_RESTART_COUNT="3")
+    assert "NOT_REQUEUED" in r.stdout
+    r = job(FAKE_BUSY="1", FAKE_USED="5")
+    assert r.returncode == 1 and "GPU_BUSY" not in r.stdout
+    assert requeued.read_text() == "requeue 7\n"

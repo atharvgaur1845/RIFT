@@ -70,6 +70,7 @@ L1 = (novel − familiar on the altered side) − (novel − familiar on the sta
   - **Chain lengths.** The 800 are not equally split: 218, 243, 179 and 160 items at lengths 1 to 4. Only the 600 added items are.
   - **Runs can be interrupted.** Requests have fixed ids and are answered in fixed batches of 512, saved one batch at a time. A restarted run repeats an unfinished batch from its start. The run stops if over 25% of the first reasoning batch has no readable answer. Each model is one job. vLLM's compiled sampler is off, because it cannot be compiled on the cluster and greedy decoding does not use it.
   - **Saved for each model:** raw answers, model revision and file hashes, item and prompt hashes, token counts, token ids of each symbol, time per batch and host. Identical requests can still give slightly different text on different GPUs; the pipeline test measures how many answers differ between an interrupted and an uninterrupted run.
+- 2026-12-24, after the first pipeline test, which failed before any model answered. The GPU was empty when the job started, but about 128 GB was in use by another program when the model was loaded. The runner now uses at most 64 GB on any card and at most 256 requests at once. If a run fails while another program holds memory on its GPU, the job goes back into the queue, at most 3 times. Items, prompts, measures and tests are unchanged.
 
 ## Running it
 
