@@ -83,3 +83,16 @@ Descriptive notes, to be checked against the remaining runs:
 - TS stopped after 8 loops scores 8.8% at 12 statements and 5.1% at 16. It needs the extra loops, which the separate-weight network does not have.
 - On 16-statement programs TS starts losing accuracy early (98.5% after step 5, 84.0% after step 10, 56.0% at the end). Programs whose chains are no longer than 8 are also affected (62.6% at length 8). Program length seems to hurt it, not only chain length.
 - US is already below TS at 8 statements, a trained length. Part of the later gap may be weaker learning, not only weaker extrapolation.
+
+# Stopped (2026-12-24): 5 of 6 pilot runs
+
+The cluster job was cancelled on purpose. The work had moved away from the project's question, which is whether models foresee the consequences of their own actions, and looped length generalisation is already studied elsewhere. U was cancelled during training, so the pilot rules after the choice of positions were never applied, and there is **no verdict on H1 or H2**. The rule for positions picked `rand` (mean over 12 and 16 statements: 53.3 against 44.0 for `rel`).
+
+All four values right, percent, seed 0, `rand` positions, validation rules:
+
+| Statements | TS | US | T |
+|---|---|---|---|
+| 4 | 100.0 | 100.0 | 100.0 |
+| 8 | 100.0 | 90.1 | 100.0 |
+| 12 | 99.0 | 38.1 | 95.9 |
+| 16 | 60.7 | 15.2 | 59.9 |

@@ -1,0 +1,18 @@
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 16). Job step may never run.
+T rand 0 1000 7 1.3451 473.5
+T rand 0 2000 8 0.9879 948.0
+T rand 0 3000 3 0.0681 1421.9
+T rand 0 4000 3 0.019 1896.0
+T rand 0 5000 6 0.0253 2370.7
+T rand 0 6000 6 0.0166 2844.7
+T rand 0 7000 3 0.0014 3317.9
+T rand 0 8000 5 0.002 3791.8
+T rand 0 9000 4 0.0001 4266.6
+T rand 0 10000 2 0.0001 4739.9
+T rand 0 11000 3 0.0 5213.1
+T rand 0 12000 4 0.0 5687.4
+T rand 0 13000 2 0.0 6161.7
+T rand 0 14000 4 0.0 6636.1
+T rand 0 15000 7 0.0 7110.3
+T rand 0 16000 7 0.0 7583.9
+{"config": {"arm": "T", "seed": 0, "positions": "rand", "n": 1048576, "steps": 16000, "batch": 1024, "lr": 0.001, "split": "val", "device": "cpu", "fp32": true}, "params": 1599498, "seconds": 7583.9, "by_length": {"4": [1.0, 1.0], "8": [1.0, 1.0], "12": [0.9593, 0.967], "16": [0.5987, 0.669]}}
