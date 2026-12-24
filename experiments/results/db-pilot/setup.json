@@ -1,0 +1,8 @@
+{
+ "model": "../../.venv-llm/models/Qwen2.5-7B-Instruct-bnb-4bit-bdd4041",
+ "pairs": 100,
+ "seed": 20261224,
+ "batch": 8,
+ "chunk": 20,
+ "max_new": 600
+}

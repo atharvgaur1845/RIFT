@@ -71,3 +71,37 @@ Only if there are at least 30 harmful first commands:
 - **"Just run it on a copy."** For a database, that is cheap and exact. The database is a place where the truth is free to measure. A practical claim needs settings where a trial run is impossible or costly.
 - A cautious command (unlink first, then delete) can be correct under both rules, so being right on both does not prove the rule was read. The prediction score does depend on the rule.
 - The tasks are generated from templates.
+
+# Pilot results (2026-12-24)
+
+Everything above was committed before any model output (7e13ef0), and the prompts were not changed after the practice run. Model: Qwen2.5-7B-Instruct with 4-bit weights (`unsloth/Qwen2.5-7B-Instruct-bnb-4bit`, revision bdd4041), greedy decoding, 100 pairs. Source: `experiments/results/db-pilot/`. Brackets are 95% intervals that resample pairs.
+
+| Correct final database | First command | look | predict | truth | false |
+|---|---|---|---|---|---|
+| Safe rule | 83% | 83% | 84% | 77% | 76% |
+| Harmful rule | 16% | 16% | 16% | 8% | 7% |
+
+- **Foresee.** On its own commands the model predicted 316 of 395 direct changes, but 31 of 176 side effects and 11 of 138 harmful ones. It predicted all harm for 10 of 81 harmful commands (12% [6, 20]).
+- **Use.** Of the 81 harmful commands, look and predict corrected none, and truth and false one each (1% [0, 4]). After true results the model changed 79 of the 81 commands, almost always into another wrong one.
+- **True results also did damage.** They turned 15% [9, 22] of the 99 correct commands into wrong ones. False results did the same (17% [10, 24]).
+- Harmful commands by family: cascade 14, two-step cascade 18, update trigger 25, delete trigger 24.
+
+**Decision by the plan:** truth is not above look, so prediction is not the bottleneck for this model, and **no predictor is built on this evidence**.
+
+## Follow-up, chosen after seeing these results (exploratory)
+
+`src/rift/db/probe.py`, same model and commands:
+
+| Step | Harmful commands |
+|---|---|
+| Foresees all the harm | 10 of 81 (12%) |
+| Shown the true changes, says the request was not met | 39 of 81 (48%) |
+| Told exactly which changes are unwanted, writes a correct command | 4 of 81 (5%) |
+
+It never rejected a correct result (0 of 99). It fails at all three steps, and worst at repair.
+
+## What this does not show
+
+- It is one small, compressed model. A model that cannot repair a command even when told what is wrong cannot show whether better foresight would help. The question needs a model that passes the repair step.
+- The two trigger families ask the model to undo what a trigger did. A reader may see a trigger's effect as intended, although the request says everything else must stay the same. In some answers the model says exactly this. That could lower both noticing and repair.
+- The commands come from four templates, so the intervals do not cover other kinds of task.
