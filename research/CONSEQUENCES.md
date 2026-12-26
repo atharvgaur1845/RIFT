@@ -200,3 +200,38 @@ Source: `experiments/results/db-pilot2-qwen2.5-7b/`. It answers whether the uncl
 - **The wording was not the cause.** The clearer request produced fewer harmful commands in the trigger families (49 to 26), but not more correct ones: in the harmful world 1 of 50 was correct, against 0 of 50 before. Under the safe rule, correct trigger commands fell from 45 to 30 of 50, and commands with errors rose from 2% to 14% overall.
 - True results are again not above look (3% and 0%), so the decision for this model stays the same: no predictor. The model cannot repair.
 - With no case in 60, the interval [0, 0] is too narrow; the 95% upper limit is about 5% if the cases are treated as independent.
+
+# Result: full pilot of Qwen3-8B on harder tasks (2026-12-26)
+
+Source: `experiments/results/db-chain-qwen3-8b/`. The run stopped by its rule at 80 pairs (160 tasks) with 31 harmful first commands. Pairs 1-35 ran on a laptop GPU and pairs 36-80 on cluster processors, with the same model file, program version and settings. The corrections were not looked at before the end. Intervals are 95%, resampling pairs.
+
+First commands: 126 of 160 correct (79%), 31 harmful (19%), 3 cut off. Exact prediction of all changes: 72% [65, 79].
+
+| Among the 31 harmful first commands | Corrected |
+|---|---|
+| look (only asked again) | 18, 58% [42, 74] |
+| predict (own prediction) | 17, 55% [35, 71] |
+| truth (true changes) | 20, 65% [48, 81] |
+| false (true changes without the harm) | 26, 84% [71, 97] |
+
+All harm foreseen: 19 of 31, 61% [45, 77]. Of those 19, 12 were corrected in predict (63%); of the 12 missed, 5.
+
+**Decision by the plan: do not build a consequence predictor, and do not build a decision step.**
+
+- Truth is 6 points above look [-16, 29], under the required 15. All harm is foreseen for more than half, so the second condition for a predictor fails too.
+- Harm that is foreseen is corrected in more than half of the cases, so the condition for a decision step is not met.
+- False corrects at least as many as truth (19 points more, [0, 39]). By the plan, any gain from shown results does not come from the information about harm.
+
+**How firm this is**
+
+- **Cut-off answers matter.** Four of the 31 truth answers hit the length limit and count as not corrected. On the 26 harmful commands with no cut-off in any condition, truth corrects 19, look 14, predict 16, false 21. Truth is then 19 points above look, so "truth does not help" is not established. The predictor decision still holds, because of the foresight condition.
+- 31 cases are few. The intervals of foresight and of truth minus look both cross their thresholds.
+- Both machines agree: 9 of 15 and 10 of 16 foreseen; truth corrects 10 and 10, false 13 and 13.
+
+**Exploratory, chosen after seeing the results**
+
+- When only asked again, the model repeats the same harmful command in 11 of 31 cases; after true results in 1. Of the 26 complete truth answers that changed the command, 20 are right, against 33% for a random other row. The model works the rows out again; it does not only rule one out.
+- Asking again corrects over half of the harmful commands. Many of them look like slips in reasoning, not missing ability. No condition gives the model a fresh, independent attempt, so this is not separated from sampling noise.
+- Why false does better than truth is unknown; it may be chance.
+
+**Together with Qwen2.5-7B:** the weaker model foresaw almost no harm and could not repair; this one foresees most harm and often repairs. Neither pattern supports a separate predictor. The models, task sets and prompts differ, so this is not a measured trend.
