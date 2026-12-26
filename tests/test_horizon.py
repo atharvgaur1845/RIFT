@@ -104,7 +104,8 @@ def test_evaluation_scores_a_perfect_predictor_at_100():
     assert r[16]["state_acc_8_loops"] < 0.5  # stopping halfway must not look right
 
 
-def test_arms_see_the_same_programs_and_runs_resume(tmp_path):
+def test_arms_see_the_same_programs_and_runs_resume(tmp_path, monkeypatch):
+    monkeypatch.setattr("rift.horizon.evaluate", lambda net, split: evaluate(net, split, n=100, per_kind=10))  # the full set takes minutes on a CPU
     kw = dict(n=7 * 256, steps=8, batch=64, compile_=False)
     a, b = run("TS", 1, tmp_path / "a", **kw), run("U", 1, tmp_path / "b", **kw)
     assert a["data_digest"] == b["data_digest"] and [x[1] for x in a["log"]] == [x[1] for x in b["log"]]
