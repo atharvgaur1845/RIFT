@@ -8,8 +8,8 @@
 #SBATCH --time=12:00:00
 #SBATCH --open-mode=append
 # Task 0 diagnoses the finished pilots; tasks 1-5 train one network each and then diagnose it (research/DIAGNOSTIC_EXPERIMENTS.md).
-# Submit from the repository root, to partitions with one kind of processor:
-#   sbatch -p <partitions> -o $SCRATCH/rift/logs/%x-%A_%a.out scripts/slurm/diagnostics_cpu.sbatch
+# Submit from the repository root, to one partition with one kind of processor (the cluster refuses lists):
+#   sbatch -p <partition> -o $SCRATCH/rift/logs/%x-%A_%a.out scripts/slurm/diagnostics_cpu.sbatch
 # Finished runs are skipped.
 set -euo pipefail
 R=${SCRATCH:-/scratch/$USER}/rift
