@@ -150,13 +150,15 @@ def evaluate(net: Net, split: str = "val", n: int = 20_000, per_kind: int = 1000
 
 
 def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, steps: int = 16_000, batch: int = 1024,
-        lr: float = 1e-3, split: str = "val", compile_: bool = True) -> dict:
+        lr: float = 1e-3, split: str = "val", compile_: bool = True, net=None, loss=None) -> dict:
+    """`net` and `loss` train another network (rift.transition) on the same batches; `arm` is then only its name."""
     if (out / "result.json").exists():
         return json.loads((out / "result.json").read_text())
     out.mkdir(parents=True, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_float32_matmul_precision("high")
-    tied, labels = ARMS[arm]
+    tied, labels = ARMS.get(arm, (None, None))
+    loss = loss or (lambda m, *x: loss_fn(m, labels, *x))
     data, h, lengths = {}, hashlib.sha256(), list(TRAIN_LENGTHS)
     for length in lengths:
         g = make_groups([50_000 + seed, length], n // len(lengths), 1, 1, rule_splits()["train"], length)
@@ -166,7 +168,7 @@ def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, 
             raise RuntimeError("trace disagrees with the oracle")
         data[length] = [torch.from_numpy(x).to(dev) for x in (g.state, g.rule[:, 0], g.prog[:, 0], mid)]
     torch.manual_seed(seed)
-    model = Net(tied, positions).to(dev)
+    model = (net() if net else Net(tied, positions)).to(dev)
     decay = [p for k, p in model.named_parameters() if not k.endswith("bias")]
     rest = [p for k, p in model.named_parameters() if k.endswith("bias")]
     opt = torch.optim.AdamW([{"params": decay}, {"params": rest, "weight_decay": 0.0}], lr, betas=(0.9, 0.98),
@@ -192,13 +194,13 @@ def run(arm: str, seed: int, out: Path, positions: str = "rel", n: int = 2**20, 
         used[length] += 1
         i = order[length][k * batch:(k + 1) * batch]
         with autocast(dev):
-            loss = loss_fn(model, labels, *(x[i].long() for x in data[length]))
+            value = loss(model, *(x[i].long() for x in data[length]))
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        value.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step(); sched.step()
         if (step + 1) % 1000 == 0:
-            log.append((step + 1, length, round(loss.item(), 4), round(time.time() - t0, 1)))
+            log.append((step + 1, length, round(value.item(), 4), round(time.time() - t0, 1)))
             print(arm, positions, seed, *log[-1], flush=True)
             if not math.isfinite(log[-1][2]):
                 raise RuntimeError("loss is not finite")

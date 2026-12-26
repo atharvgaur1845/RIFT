@@ -1,0 +1,37 @@
+#!/bin/bash
+#SBATCH --job-name=rift-diag
+#SBATCH --array=0-5
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=24G
+#SBATCH --time=12:00:00
+#SBATCH --open-mode=append
+# Task 0 diagnoses the finished pilots; tasks 1-5 train one network each and then diagnose it (research/DIAGNOSTIC_EXPERIMENTS.md).
+# Submit from the repository root, to partitions with one kind of processor:
+#   sbatch -p <partitions> -o $SCRATCH/rift/logs/%x-%A_%a.out scripts/slurm/diagnostics_cpu.sbatch
+# Finished runs are skipped.
+set -euo pipefail
+R=${SCRATCH:-/scratch/$USER}/rift
+ENV=$(mktemp -d /dev/shm/rift.XXXXXX)  # PyTorch crashed when loaded from Lustre, so run it from memory
+trap 'rm -r "$ENV"' EXIT
+tar xf "$R/envs/cpu-env.tar" -C "$ENV"
+PY=$ENV/env/python/bin/python3.12
+export PYTHONPATH=src:$ENV/env/site PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 RIFT_FP32=1 CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+date; hostname; lscpu | grep "Model name"
+train() {  # train <folder> <module> <arguments>
+  local out=$R/results/$1
+  mkdir -p "$out"
+  [ -f "$out/result.json" ] || $PY -m "rift.$2" --out "$out" "${@:3}"
+  [ -f "$out/diagnosis.json" ] || $PY -m rift.diagnostics "$out"
+}
+H=horizon-fp32 T=transition
+case $SLURM_ARRAY_TASK_ID in
+  0) for r in rand-TS rand-US rand-T rel-TS rel-US; do d=$R/results/horizon/pilot-$r; [ -f "$d/diagnosis.json" ] || $PY -m rift.diagnostics "$d"; done ;;
+  1) train $H/pilot-rel-TS horizon --arm TS --positions rel --seed 0 ;;
+  2) train $H/pilot-rel-US horizon --arm US --positions rel --seed 0 ;;
+  3) train $H/pilot-rand-U horizon --arm U --positions rand --seed 0 ;;
+  4) train $T/state-s0 transition --carry state --seed 0 ;;
+  5) train $T/hidden-s0 transition --carry hidden --seed 0 ;;
+esac
+date; echo TASK_DONE
