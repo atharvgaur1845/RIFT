@@ -96,3 +96,7 @@ All four values right, percent, seed 0, `rand` positions, validation rules:
 | 8 | 100.0 | 90.1 | 100.0 |
 | 12 | 99.0 | 38.1 | 95.9 |
 | 16 | 60.7 | 15.2 | 59.9 |
+
+# Completed on 32-bit floats (2026-12-27)
+
+`rel` TS and US were repeated and `rand` U was trained. The numbers, the position rule and the diagnosis are in `DIAGNOSTIC_EXPERIMENTS.md`. There is still no verdict on H1 or H2.

@@ -1,0 +1,27 @@
+pid 3833507's current affinity list: 0-103,120-127,144-151,168-175
+pid 3833507's new affinity list: 121-127,144-151,168-173
+hidden none 0 1000 7 0.4572 476.2
+hidden none 0 2000 8 0.1113 954.5
+hidden none 0 3000 3 0.0062 1429.0
+hidden none 0 4000 3 0.0056 1904.9
+hidden none 0 5000 6 0.0097 2365.4
+hidden none 0 6000 6 0.0019 2840.2
+hidden none 0 7000 3 0.0016 3342.4
+hidden none 0 8000 5 0.0045 3813.0
+hidden none 0 9000 4 0.0001 4291.3
+hidden none 0 10000 2 0.0001 4768.6
+hidden none 0 11000 3 0.0 5233.2
+hidden none 0 12000 4 0.0 5727.6
+hidden none 0 13000 2 0.0 6204.8
+hidden none 0 14000 4 0.0 6664.8
+hidden none 0 15000 7 0.0 7137.0
+hidden none 0 16000 7 0.0 7594.9
+{"config": {"arm": "hidden", "seed": 0, "positions": "none", "n": 1048576, "steps": 16000, "batch": 1024, "lr": 0.001, "split": "val", "device": "cpu", "fp32": true}, "params": 1594890, "seconds": 7594.9, "by_length": {"4": [1.0, 1.0], "8": [1.0, 1.0], "12": [0.99995, 1.0], "16": [1.0, 1.0]}}
+hidden-s0 4 true {1: 1.0, 2: 1.0, 'none': 1.0} own {1: 1.0, 2: 1.0, 'none': 1.0}
+hidden-s0 8 true {1: 1.0, 2: 1.0, 4: 1.0, 'none': 1.0} own {1: 1.0, 2: 1.0, 4: 1.0, 'none': 1.0}
+hidden-s0 12 true {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 0.9998} own {1: 1.0, 2: 1.0, 4: 1.0, 8: 0.9998, 'none': 0.9998}
+hidden-s0 16 true {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 1.0} own {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 1.0}
+hidden-s0 24 true {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 1.0} own {1: 1.0, 2: 1.0, 4: 0.9998, 8: 1.0, 'none': 1.0}
+hidden-s0 32 true {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 1.0} own {1: 1.0, 2: 1.0, 4: 1.0, 8: 1.0, 'none': 1.0}
+Sun Dec 27 17:44:48 IST 2026
+TASK_DONE

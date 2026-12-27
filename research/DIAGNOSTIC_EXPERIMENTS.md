@@ -52,3 +52,38 @@ Own restart separates two explanations that true refresh confuses. Refreshing G1
 ## Pilot completion (roadmap 0.1)
 
 `rel` TS and US are repeated with 32-bit floats and `rand` U is trained, seed 0, in new folders. The old results stay. Then the position rule of `LONG_HORIZON.md` is applied to 32-bit runs only. If it now picks `rel`, T and U are also needed with `rel`.
+
+# Results (2026-12-27)
+
+One seed, validation rules, 32-bit floats, 5,000 programs per length. Cluster job 519157; sources are the `diagnosis.json` files under `experiments/results/`. Percent of programs with all four values right. The last column applies the decision table above, row by row and unchanged.
+
+| Network | 16: teacher forced | 16: true refresh every 8 | 16: own restart every 8 | 16: never | 32: never | 32: own restart every 8 | Rule outcome at 16 |
+|---|---|---|---|---|---|---|---|
+| TS, `rel` | 67.8 | 100.0 | 100.0 | 91.1 | 1.2 | 100.0 | Single transitions not learned |
+| TS, `rand` | 99.4 | 100.0 | 100.0 | 59.7 | – | 100.0 | Reading fails |
+| T, `rand` | 100.0 | 100.0 | 100.0 | 61.1 | – | 100.0 | Reading fails |
+| US, `rel` | 94.6 | 93.1 | 87.1 | 7.3 | 0.7 | 80.4 | Single transitions not learned |
+| US, `rand` | 97.1 | 90.2 | 82.3 | 14.7 | – | 72.4 | Unresolved |
+| U, `rand` | 100.0 | 96.0 | 92.7 | 34.1 | – | 86.6 | Reading fails |
+| `state` | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | No failure |
+| `hidden` | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | No failure |
+
+**1. The stop condition is met.** `state` is right on 100% of 32-statement programs, four times its longest training length, for every validation family and both write modes. As stated in advance, this DSL with full rules leaves no compounding problem to solve. It gives no support for Thesis C or BPPS. The next step is a task with uncertain transitions, not a new network.
+
+**2. `hidden` does not drift either.** It also reaches 100% at 32 statements. Carrying a hidden state or a decoded state makes no difference here. Both networks are handed the current instruction, so this is not evidence that they are better than G1.
+
+**3. Looped networks fail when run past their training length, not because their decoded states are wrong.** Restarted from their own decoded state every 8 statements, T and TS are right on 100% of programs at 16, 24 and 32 statements. Run straight through, `rel` TS falls to 3.6% at 24. The formal rule fires for T and TS with `rand`. It does not fire as "reading fails" for `rel` TS at 16, because that run still scores 91.1% there and the margin is below 15 points; at 24 and 32 statements the same pattern is far beyond it.
+
+A limit of this test, noticed after the run: a restart shortens the program, cuts the number of loops and clears the hidden state, all at once. The table calls this "reading fails", but it cannot separate a program that is too long from too many loops or a drifting hidden state.
+
+**4. Separate-weight networks are less clear.** Restarts recover most of the loss, but own restart stays 3 to 8 points below true refresh. These networks already make errors on 8 statements, and those errors add up over segments.
+
+**5. "Single transitions not learned" for `rel` TS and US is not trustworthy.** Networks of the G1 kind never saw a one-statement program in training (see Limits). The same networks restarted every 2 statements are at 100%.
+
+## A warning about single seeds
+
+`rel` TS scored 56.0% at 16 statements on the laptop (GPU, bfloat16) and 91.6% here (CPU, 32-bit). Seed, data and batches are the same. Accuracy at 4 and 8 statements is identical. Numerics or hardware alone moved the headline number by 35 points, so accuracy beyond the training length from one run should not be used to rank arms.
+
+## Position rule, 32-bit runs only
+
+Mean over TS and US at 12 and 16 statements: `rel` 53.9, `rand` 53.3. The rule picks `rel`. It picked `rand` before, so T and U with `rel` are now formally missing. They have not been run. The gap is 0.6 points, far smaller than the 35-point difference between two runs of the same arm, so the choice carries little information. H1 and H2 still have no verdict.
