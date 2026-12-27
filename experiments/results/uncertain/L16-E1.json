@@ -1,0 +1,69 @@
+{
+ "length": 16,
+ "examples": 1,
+ "n": 2000,
+ "digest": "d9d7b937eddb9caa",
+ "rule_sets_median": 18.0,
+ "one_rule_set": 0.007,
+ "random_excess_regret": 0.1103,
+ "exact_regret_in_hindsight": 0.1135,
+ "percent_of_random_regret": {
+  "exact": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact_sampled": [
+   0.8,
+   0.6,
+   1.0
+  ],
+  "one_guess": [
+   46.9,
+   44.0,
+   49.7
+  ],
+  "likeliest_state": [
+   54.0,
+   51.0,
+   57.0
+  ],
+  "separate_variables": [
+   33.2,
+   30.3,
+   36.1
+  ],
+  "forgets_rules": [
+   27.7,
+   25.4,
+   30.2
+  ],
+  "ignores_examples": [
+   82.9,
+   78.7,
+   86.7
+  ],
+  "short_sighted": [
+   52.0,
+   48.8,
+   55.0
+  ],
+  "random": [
+   100.0,
+   100.0,
+   100.0
+  ]
+ },
+ "n_delay_4_or_more": 553,
+ "percent_at_delay_4_or_more": {
+  "exact": 0.0,
+  "exact_sampled": 1.1,
+  "one_guess": 50.3,
+  "likeliest_state": 62.1,
+  "separate_variables": 43.9,
+  "forgets_rules": 40.6,
+  "ignores_examples": 83.2,
+  "short_sighted": 100.0,
+  "random": 100.0
+ }
+}

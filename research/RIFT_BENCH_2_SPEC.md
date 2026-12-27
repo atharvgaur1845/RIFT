@@ -1,6 +1,6 @@
 # RIFT-Bench 2: draft specification (2026-12-26)
 
-**Draft, not built.** It is built only after the diagnosis, because the diagnosis decides which track matters.
+**Mostly a draft.** The track with partly given rules is built: see `UNCERTAIN_RULES.md`. The rest is not.
 
 ## Item
 
