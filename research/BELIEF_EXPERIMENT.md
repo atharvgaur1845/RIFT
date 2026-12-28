@@ -129,3 +129,16 @@ Neither fix is new: spare codes and restarting unused ones are common practice f
 4. If `plain` also qualifies, the failure depends on the seed or the schedule, and that is reported before going on.
 
 **Then** the winner runs for 20,000 steps with seeds 0, 1, 2, and the original decision table applies unchanged. `memory` and `none` are not rerun. `commit` will then have had one round of tuning that `memory` did not have; this must be stated with the result.
+
+## Choice: `split` (job 520659, recorded 2026-12-28 before the full rerun)
+
+Nats above the limit with memory at 8 statements, after 6,000 steps:
+
+| | Seed 10 | Seed 11 | Seed 12 | Qualifies (0.05) |
+|---|---|---|---|---|
+| `plain` | 0.086 | 0.086 | 0.209 | no |
+| `split` | 0.0003 | 0.0008 | 0.0006 | yes |
+
+The three `more` runs were still training. They cannot change the choice: `split` is within 0.001 of the limit, so `more` cannot be better by more than 0.005, and rule 2 gives near-ties to `split`. No regret was computed in these runs.
+
+The full rerun (`scripts/slurm/commit_split_cpu.sbatch`) uses 20,000 steps and seeds 0, 1, 2, with restarts allowed up to step 10,000. The original decision table applies unchanged.
