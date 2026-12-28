@@ -91,4 +91,18 @@ Explainable rollouts, one example: `memory` 87 / 68 / 77% at 16 and 80 / 56 / 65
 
 ## Against the predictions
 
-`none` was as expected. `memory` was good at 8, as expected. `commit` was expected below 10% "unless the codes settle in a poor solution". Its loss went flat early (seeds 0 and 1 near 0.57 from about step 5,000; seed 2 fell once more and stopped near 0.31), and its regret rises with more examples at most lengths. Both fit several operators sharing one code. The codes have not been inspected, so this is a guess.
+`none` was as expected. `memory` was good at 8, as expected. `commit` was expected below 10% "unless the codes settle in a poor solution". Its loss went flat early (seeds 0 and 1 near 0.57 from about step 5,000; seed 2 fell once more and stopped near 0.31), and its regret rises with more examples at most lengths. Both fit several operators sharing one code. The inspection below confirms it.
+
+## Why `commit` did not train (job 520642, `scripts/inspect_codes.py`)
+
+Several operators share one code, while other codes are never picked.
+
+| Seed | Operators sharing a code | Codes in use (of 16) |
+|---|---|---|
+| 0 | `add`, `sub`, `rsub`, `absdiff`, `mul_a`, `add_sq` | 8 |
+| 1 | the same six | 9 |
+| 2 | `add`, `add_sq`; and `sub`, `rsub`, `absdiff` | 10 |
+
+"In use" means picked at least 5% of the time for some operator, given four examples. A shared code gives the right result only 36-73% of the time. Every operator with a code of its own is predicted almost perfectly (1.00), and the examples select its code reliably.
+
+So the design can represent the rules and has room for all of them; the optimisation stopped in a poor solution. This is the familiar problem of unused codes in discrete latent models. Any fix must be fixed in writing before the rerun, and the same learning check and decision table apply.
