@@ -1,0 +1,326 @@
+{
+ "config": {
+  "keep": "memory",
+  "seed": 2,
+  "steps": 20000,
+  "batch": 1024,
+  "lr": 0.001,
+  "n": 1000,
+  "draws": 64,
+  "split": "val"
+ },
+ "log": [
+  [
+   500,
+   1.9521,
+   123.6
+  ],
+  [
+   1000,
+   1.2966,
+   250.1
+  ],
+  [
+   1500,
+   0.8225,
+   375.7
+  ],
+  [
+   2000,
+   0.5036,
+   501.1
+  ],
+  [
+   2500,
+   0.3643,
+   626.7
+  ],
+  [
+   3000,
+   0.3147,
+   753.6
+  ],
+  [
+   3500,
+   0.2936,
+   875.5
+  ],
+  [
+   4000,
+   0.2741,
+   1000.1
+  ],
+  [
+   4500,
+   0.2659,
+   1119.5
+  ],
+  [
+   5000,
+   0.2555,
+   1242.6
+  ],
+  [
+   5500,
+   0.2459,
+   1365.8
+  ],
+  [
+   6000,
+   0.2385,
+   1491.3
+  ],
+  [
+   6500,
+   0.2316,
+   1620.0
+  ],
+  [
+   7000,
+   0.2306,
+   1742.2
+  ],
+  [
+   7500,
+   0.225,
+   1868.7
+  ],
+  [
+   8000,
+   0.2217,
+   1996.1
+  ],
+  [
+   8500,
+   0.2184,
+   2123.3
+  ],
+  [
+   9000,
+   0.2134,
+   2252.2
+  ],
+  [
+   9500,
+   0.2105,
+   2379.3
+  ],
+  [
+   10000,
+   0.207,
+   2507.8
+  ],
+  [
+   10500,
+   0.2071,
+   2631.8
+  ],
+  [
+   11000,
+   0.2035,
+   2757.1
+  ],
+  [
+   11500,
+   0.1981,
+   2886.9
+  ],
+  [
+   12000,
+   0.1979,
+   3012.4
+  ],
+  [
+   12500,
+   0.1936,
+   3140.5
+  ],
+  [
+   13000,
+   0.1942,
+   3264.7
+  ],
+  [
+   13500,
+   0.1914,
+   3390.3
+  ],
+  [
+   14000,
+   0.1907,
+   3514.5
+  ],
+  [
+   14500,
+   0.1891,
+   3639.8
+  ],
+  [
+   15000,
+   0.1892,
+   3763.2
+  ],
+  [
+   15500,
+   0.1837,
+   3892.4
+  ],
+  [
+   16000,
+   0.1848,
+   4016.2
+  ],
+  [
+   16500,
+   0.1848,
+   4140.2
+  ],
+  [
+   17000,
+   0.1803,
+   4270.6
+  ],
+  [
+   17500,
+   0.1802,
+   4399.7
+  ],
+  [
+   18000,
+   0.1783,
+   4530.2
+  ],
+  [
+   18500,
+   0.1796,
+   4656.5
+  ],
+  [
+   19000,
+   0.1802,
+   4781.6
+  ],
+  [
+   19500,
+   0.177,
+   4912.7
+  ],
+  [
+   20000,
+   0.18,
+   5037.9
+  ]
+ ],
+ "seconds": 5037.9,
+ "params": 572810,
+ "likelihood": {
+  "8": {
+   "network": 0.1447,
+   "best_without_memory": 0.2294,
+   "best_with_memory": 0.1291
+  },
+  "16": {
+   "network": 0.097,
+   "best_without_memory": 0.2241,
+   "best_with_memory": 0.08
+  }
+ },
+ "choices": {
+  "4-1": {
+   "digest": "0e49f13257bd6a2a",
+   "sampled": 2.3,
+   "likeliest": 24.8,
+   "sampled_late": null,
+   "likeliest_late": null,
+   "explainable": 0.95
+  },
+  "4-2": {
+   "digest": "c1a243717456752d",
+   "sampled": 0.6,
+   "likeliest": 7.5,
+   "sampled_late": null,
+   "likeliest_late": null,
+   "explainable": 0.9829
+  },
+  "4-4": {
+   "digest": "a826644c5faa1eb9",
+   "sampled": 0.0,
+   "likeliest": 1.3,
+   "sampled_late": null,
+   "likeliest_late": null,
+   "explainable": 0.9961
+  },
+  "8-1": {
+   "digest": "3516be50799a0d72",
+   "sampled": 4.4,
+   "likeliest": 31.8,
+   "sampled_late": 6.9,
+   "likeliest_late": 49.7,
+   "explainable": 0.8838
+  },
+  "8-2": {
+   "digest": "5fbbe793a852a136",
+   "sampled": 1.3,
+   "likeliest": 12.2,
+   "sampled_late": 1.4,
+   "likeliest_late": 13.0,
+   "explainable": 0.9552
+  },
+  "8-4": {
+   "digest": "8fd8fffd1eaad949",
+   "sampled": 0.3,
+   "likeliest": 2.2,
+   "sampled_late": 0.5,
+   "likeliest_late": 2.1,
+   "explainable": 0.9856
+  },
+  "16-1": {
+   "digest": "a925f7840fee4f67",
+   "sampled": 10.3,
+   "likeliest": 45.0,
+   "sampled_late": 12.4,
+   "likeliest_late": 51.1,
+   "explainable": 0.767
+  },
+  "16-2": {
+   "digest": "853c8ae0e9c6fbce",
+   "sampled": 3.6,
+   "likeliest": 19.5,
+   "sampled_late": 4.7,
+   "likeliest_late": 23.9,
+   "explainable": 0.8923
+  },
+  "16-4": {
+   "digest": "36ee2f200dbfda48",
+   "sampled": 0.6,
+   "likeliest": 3.3,
+   "sampled_late": 0.2,
+   "likeliest_late": 4.5,
+   "explainable": 0.9664
+  },
+  "32-1": {
+   "digest": "abb86b070fb51a17",
+   "sampled": 21.3,
+   "likeliest": 64.9,
+   "sampled_late": 25.0,
+   "likeliest_late": 71.3,
+   "explainable": 0.6452
+  },
+  "32-2": {
+   "digest": "d54f81a0b3ed7bdc",
+   "sampled": 7.9,
+   "likeliest": 27.3,
+   "sampled_late": 8.4,
+   "likeliest_late": 28.1,
+   "explainable": 0.7941
+  },
+  "32-4": {
+   "digest": "332885f103212ab0",
+   "sampled": 1.7,
+   "likeliest": 5.4,
+   "sampled_late": 1.8,
+   "likeliest_late": 5.7,
+   "explainable": 0.928
+  }
+ }
+}

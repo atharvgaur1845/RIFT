@@ -49,3 +49,46 @@ A network counts as **trained** if its likelihood at 8 statements is within 0.03
 - Pilot on validation items. The test split stays closed.
 - Operands are fetched for the network, so this isolates the uncertainty and says nothing about reading programs.
 - `commit` is not a new idea. PETS (Chua et al. 2018, 1805.12114, sections 5 and 7.2 read) compares keeping one ensemble member for a whole rollout (TS-infinity) with drawing one at every step (TS1), and reports only minor differences between propagation methods on its control tasks. There the uncertainty comes from limited training data; here it comes from examples shown in the input. A systematic search for work on that setting is still to be done.
+
+# Results (job 519784, 2026-12-28, three seeds, validation)
+
+All nine runs finished. Files: `experiments/results/belief`. Test split unopened.
+
+**Verdict by the table above: unresolved.** `memory` passes its half of the first row. The other half compares it with `commit`, which did not train, so that comparison supports no conclusion.
+
+## Learning check (nats above the network's own limit at 8 statements; at most 0.03 counts as trained)
+
+| Network | Seed 0 | Seed 1 | Seed 2 | Trained |
+|---|---|---|---|---|
+| `none` | 0.012 | 0.012 | 0.012 | yes |
+| `memory` | 0.010 | 0.023 | 0.016 | yes |
+| `commit` | 0.419 | 0.419 | 0.147 | **no** |
+
+## Primary (excess regret, % of random, one example, results sampled)
+
+| | 8 | 16 | 32 |
+|---|---|---|---|
+| `none`, seeds 0/1/2 | 13.4 / 14.4 / 14.3 | 28.7 / 28.7 / 28.9 | 64.5 / 61.3 / 62.8 |
+| `memory`, seeds 0/1/2 | 3.6 / 5.7 / 4.4 | 7.3 / 10.4 / 10.3 | 11.9 / 22.1 / 21.3 |
+| `commit`, seeds 0/1/2 (untrained) | 30.6 / 30.0 / 16.2 | 48.5 / 47.4 / 24.4 | 68.7 / 61.5 / 50.1 |
+| Exact, forgets its assumptions | 13.6 | 31.6 | 62.4 |
+| Exact, keeps them (64 rollouts) | 1.1 | 2.9 | 4.6 |
+
+Delay of 4 or more, one example: `memory` 8.2 / 13.1 / 12.4 at 16 and 13.1 / 23.9 / 25.0 at 32; `none` 35.1 / 41.2 / 39.2 and 65.2 / 66.2 / 67.1.
+
+Explainable rollouts, one example: `memory` 87 / 68 / 77% at 16 and 80 / 56 / 65% at 32; `none` 8% and 2%.
+
+## What this supports
+
+1. **Ordinary training teaches most of the consistency.** In every seed `memory` has well under half the regret of `none`, at two and four times the longest training length. `none` lands about where exact reasoning without memory lands, so its loss comes from forgetting, not from poor learning.
+2. **`memory` is not fully consistent.** At 32 it stays 7, 18 and 17 points above exact reasoning. A `commit` that reached the exact score would beat it by more than 10 points in two seeds of three, so the missing comparison could change the verdict.
+3. **Feeding back the likeliest value removes much of the gain:** `memory` then scores 42-45% at 16 and 62-65% at 32.
+
+## What it does not support
+
+- Nothing about keeping one drawn assumption. `commit` failed as a trained network, not as an idea.
+- No cause for the remaining gap of `memory`. The seed closest to its likelihood limit is also the best at 32, which fits small learning errors adding up, but three seeds cannot separate that from memory drifting beyond the training length.
+
+## Against the predictions
+
+`none` was as expected. `memory` was good at 8, as expected. `commit` was expected below 10% "unless the codes settle in a poor solution". Its loss went flat early (seeds 0 and 1 near 0.57 from about step 5,000; seed 2 fell once more and stopped near 0.31), and its regret rises with more examples at most lengths. Both fit several operators sharing one code. The codes have not been inspected, so this is a guess.

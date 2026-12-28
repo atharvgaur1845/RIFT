@@ -1,0 +1,56 @@
+pid 1875954's current affinity list: 0-103,120-127,144-151,168-175
+pid 1875954's new affinity list: 144-151,168-173
+commit 2 500 1.7892 465.8
+commit 2 1000 0.8186 927.2
+commit 2 1500 0.6651 1382.4
+commit 2 2000 0.5839 1837.4
+commit 2 2500 0.5385 2292.8
+commit 2 3000 0.5339 2750.2
+commit 2 3500 0.5334 3211.1
+commit 2 4000 0.5303 3673.2
+commit 2 4500 0.5325 4133.6
+commit 2 5000 0.5306 4594.1
+commit 2 5500 0.5202 5055.5
+commit 2 6000 0.3865 5606.4
+commit 2 6500 0.3806 6089.0
+commit 2 7000 0.3555 6545.0
+commit 2 7500 0.3109 7000.7
+commit 2 8000 0.3097 7458.6
+commit 2 8500 0.3094 7919.1
+commit 2 9000 0.3073 8383.4
+commit 2 9500 0.3075 8842.0
+commit 2 10000 0.3067 9298.5
+commit 2 10500 0.3086 9755.6
+commit 2 11000 0.3081 10208.4
+commit 2 11500 0.3055 10665.1
+commit 2 12000 0.307 11117.6
+commit 2 12500 0.3055 11571.1
+commit 2 13000 0.3076 12024.1
+commit 2 13500 0.3065 12476.8
+commit 2 14000 0.3067 12929.5
+commit 2 14500 0.3071 13382.3
+commit 2 15000 0.308 13841.0
+commit 2 15500 0.3045 14300.7
+commit 2 16000 0.3067 14755.6
+commit 2 16500 0.3075 15210.5
+commit 2 17000 0.3041 15666.5
+commit 2 17500 0.3051 16120.5
+commit 2 18000 0.3041 16580.1
+commit 2 18500 0.3055 17040.0
+commit 2 19000 0.3063 17494.5
+commit 2 19500 0.3041 17948.6
+commit 2 20000 0.307 18408.2
+commit 2 4 1 {'digest': '0e49f13257bd6a2a', 'sampled': 7.4, 'likeliest': 33.6, 'sampled_late': None, 'likeliest_late': None, 'explainable': 0.7526}
+commit 2 4 2 {'digest': 'c1a243717456752d', 'sampled': 10.9, 'likeliest': 23.4, 'sampled_late': None, 'likeliest_late': None, 'explainable': 0.6693}
+commit 2 4 4 {'digest': 'a826644c5faa1eb9', 'sampled': 13.3, 'likeliest': 19.8, 'sampled_late': None, 'likeliest_late': None, 'explainable': 0.6183}
+commit 2 8 1 {'digest': '3516be50799a0d72', 'sampled': 16.2, 'likeliest': 47.3, 'sampled_late': 22.5, 'likeliest_late': 56.3, 'explainable': 0.5577}
+commit 2 8 2 {'digest': '5fbbe793a852a136', 'sampled': 18.4, 'likeliest': 31.3, 'sampled_late': 35.5, 'likeliest_late': 50.2, 'explainable': 0.4834}
+commit 2 8 4 {'digest': '8fd8fffd1eaad949', 'sampled': 21.4, 'likeliest': 31.3, 'sampled_late': 37.8, 'likeliest_late': 39.1, 'explainable': 0.4191}
+commit 2 16 1 {'digest': 'a925f7840fee4f67', 'sampled': 24.4, 'likeliest': 59.1, 'sampled_late': 31.7, 'likeliest_late': 66.4, 'explainable': 0.3377}
+commit 2 16 2 {'digest': '853c8ae0e9c6fbce', 'sampled': 33.1, 'likeliest': 47.5, 'sampled_late': 39.5, 'likeliest_late': 54.2, 'explainable': 0.272}
+commit 2 16 4 {'digest': '36ee2f200dbfda48', 'sampled': 32.8, 'likeliest': 43.4, 'sampled_late': 38.5, 'likeliest_late': 50.9, 'explainable': 0.262}
+commit 2 32 1 {'digest': 'abb86b070fb51a17', 'sampled': 50.1, 'likeliest': 77.6, 'sampled_late': 58.2, 'likeliest_late': 78.4, 'explainable': 0.1868}
+commit 2 32 2 {'digest': 'd54f81a0b3ed7bdc', 'sampled': 51.7, 'likeliest': 62.2, 'sampled_late': 54.3, 'likeliest_late': 66.4, 'explainable': 0.1592}
+commit 2 32 4 {'digest': '332885f103212ab0', 'sampled': 57.0, 'likeliest': 63.8, 'sampled_late': 63.7, 'likeliest_late': 68.1, 'explainable': 0.1562}
+Mon Dec 28 08:50:53 IST 2026
+TASK_DONE
