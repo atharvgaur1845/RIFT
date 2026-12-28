@@ -12,12 +12,12 @@ import numpy as np
 import torch
 
 from rift import uncertain as U
-from rift.belief import CODES, M, Net
+from rift.belief import M, Net
 
 
 @torch.no_grad()
 def inspect(net: Net, n: int = 2000) -> tuple[np.ndarray, np.ndarray]:
-    p = net.table().exp()  # (CODES, 2, a, b, old, new)
+    p = net.table().exp()  # (codes, 2, a, b, old, new)
     w, a, b, old = torch.meshgrid(torch.arange(2), *(torch.arange(M),) * 3, indexing="ij")
     ops = torch.as_tensor(U.TABLE, dtype=torch.long)
     agree = torch.stack([p[:, w, a, b, old, (ops[k][a, b] + w * old) % M].mean((1, 2, 3, 4)) for k in range(U.K)], 1)
@@ -33,11 +33,12 @@ def main() -> None:
     a = ap.parse_args()
     names, res = list(U.LIBRARY), {}
     for path in a.models:
-        net = Net("commit")
-        net.load_state_dict(torch.load(path, weights_only=True, map_location="cpu"))
+        weights = torch.load(path, weights_only=True, map_location="cpu")
+        net = Net("commit", codes=len(weights["code.weight"]))
+        net.load_state_dict(weights)
         agree, used = inspect(net.eval())
         assert np.allclose(used.sum(1), 1, atol=1e-4)
-        print(f"\n{path.parent.name}: codes picked at least 5% of the time by some operator: {(used.max(0) > .05).sum()} of {CODES}")
+        print(f"\n{path.parent.name}: codes picked at least 5% of the time by some operator: {(used.max(0) > .05).sum()} of {net.n_codes}")
         for k, name in enumerate(names):
             z = int(used[k].argmax())
             others = [names[j] for j in range(U.K) if j != k and used[j, z] > .5]

@@ -25,18 +25,20 @@ from . import uncertain as U
 from .model import Block
 
 KEEPS = ("none", "memory", "commit")
+FIXES = ("plain", "more", "split")  # for `commit` only: 16 codes, 64 codes, 16 codes with unused ones restarted
 TRAIN_LENGTHS = tuple(range(2, 9))
 CODES = 16  # more than the 12 operators, so the number of operators is not given away
+MORE = 64  # codes for the `more` repair
 M, S = U.M, U.S
 SCORED = 20_000  # trajectories for the held-out likelihood
 
 
 class Net(nn.Module):
-    def __init__(self, keep: str, d: int = 128, heads: int = 4, layers: int = 2):
+    def __init__(self, keep: str, d: int = 128, heads: int = 4, layers: int = 2, codes: int = CODES):
         super().__init__()
         if keep not in KEEPS:
             raise ValueError(keep)
-        self.keep = keep
+        self.keep, self.n_codes = keep, codes
         e = lambda n: nn.Embedding(n, d)
         self.a, self.b, self.old, self.write = e(M), e(M), e(M), e(2)
         self.ea, self.eb, self.er = e(M + 1), e(M + 1), e(M + 1)  # index 0: no example
@@ -48,9 +50,9 @@ class Net(nn.Module):
             self.mix = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
             self.cell = nn.GRUCell(d, d)
         if keep == "commit":
-            self.code = e(CODES)
+            self.code = e(codes)
             self.enc, self.enc_norm = nn.ModuleList(Block(d, heads) for _ in range(layers)), nn.LayerNorm(d)
-            self.enc_head = nn.Linear(d, CODES)
+            self.enc_head = nn.Linear(d, codes)
         for m in self.modules():
             if isinstance(m, nn.Embedding):
                 nn.init.normal_(m.weight, std=0.1)
@@ -73,18 +75,18 @@ class Net(nn.Module):
         return self.cell(self.mix(self.a(a) + self.b(b) + self.old(old) + self.write(write) + self.new(new)), mem)
 
     def codes(self, ex: Tensor) -> Tensor:
-        """Log-probability (N, CODES) of each code given the examples of one symbol."""
+        """Log-probability (N, codes) of each code given the examples of one symbol."""
         x = torch.cat([self.first.expand(len(ex), 1, -1), self.examples(ex)], 1)
         for b in self.enc:
             x = b(x)
         return self.enc_head(self.enc_norm(x[:, 0])).float().log_softmax(-1)
 
     def table(self) -> Tensor:
-        """Log-probabilities (CODES, 2, 10, 10, 10, 10) of the new value for every code, write mode, a, b and old value."""
-        g = torch.cartesian_prod(*(torch.arange(n, device=self.first.device) for n in (CODES, 2, M, M, M)))
+        """Log-probabilities (codes, 2, 10, 10, 10, 10) of the new value for every code, write mode, a, b and old value."""
+        g = torch.cartesian_prod(*(torch.arange(n, device=self.first.device) for n in (self.n_codes, 2, M, M, M)))
         z, w, a, b, old = g.T
         x = torch.stack([self.a(a), self.b(b), self.old(old), self.write(w), self.code(z)], 1)
-        return self._read(x).float().log_softmax(-1).view(CODES, 2, M, M, M, M)
+        return self._read(x).float().log_softmax(-1).view(self.n_codes, 2, M, M, M, M)
 
 
 def batch(seed: int, step: int, size: int) -> tuple[np.ndarray, ...]:
@@ -115,10 +117,10 @@ def likelihood(net: Net, a: Tensor, b: Tensor, old: Tensor, new: Tensor, sym: Te
     n, length = a.shape
     row = torch.arange(n, device=a.device)
     if net.keep == "commit":
-        w = write[:, None].expand(n, length)
-        step = net.table()[:, w, a, b, old, new]  # (CODES, n, L)
-        per = step.new_zeros(CODES, n, S).scatter_add_(2, sym.expand(CODES, n, length), step)
-        prior = net.codes(ex.flatten(0, 1)).view(n, S, CODES)
+        z, w = net.n_codes, write[:, None].expand(n, length)
+        step = net.table()[:, w, a, b, old, new]  # (codes, n, L)
+        per = step.new_zeros(z, n, S).scatter_add_(2, sym.expand(z, n, length), step)
+        prior = net.codes(ex.flatten(0, 1)).view(n, S, z)
         return -(prior + per.permute(1, 2, 0)).logsumexp(-1).sum() / (n * length)
     if net.keep == "none":
         r = row[:, None].expand(n, length)
@@ -153,17 +155,43 @@ def tensors(x, dev) -> list[Tensor]:
     return [torch.as_tensor(np.asarray(v), dtype=torch.long, device=dev) for v in x]
 
 
-def train(keep: str, seed: int, steps: int, size: int, lr: float) -> tuple[Net, dict]:
+@torch.no_grad()
+def split(net: Net, opt: torch.optim.Optimizer, ex: Tensor, noise: float = 0.1) -> int:
+    """Turns each unused code into a perturbed copy of the most used one, sharing its probability. Returns how many moved."""
+    share, even, moved = net.codes(ex.flatten(0, 1)).exp().mean(0), 1 / net.n_codes, 0
+    rows = (net.code.weight, net.enc_head.weight, net.enc_head.bias)
+    for z in (share < 0.1 * even).nonzero().flatten().tolist():
+        top = int(share.argmax())
+        if share[top] <= 2 * even:
+            break
+        net.enc_head.bias[top] -= math.log(2)
+        for p in rows:
+            p[z] = p[top]
+            for v in opt.state.get(p, {}).values():
+                if v.shape == p.shape:
+                    v[z] = v[top]
+        for p in rows[:2]:
+            p[z] += noise * p[top].std() * torch.randn_like(p[top])
+        share[top] /= 2
+        share[z] = share[top]
+        moved += 1
+    return moved
+
+
+def train(keep: str, seed: int, steps: int, size: int, lr: float, fix: str = "plain") -> tuple[Net, dict]:
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
-    net = Net(keep).to(dev)
+    net = Net(keep, codes=MORE if fix == "more" else CODES).to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr, betas=(0.9, 0.98), weight_decay=0.01)
     warm = max(1, min(1000, steps // 10))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda i: min((i + 1) / warm, 0.5 * (1 + math.cos(math.pi * min(i / steps, 1))) + 0.01))
-    log, t0, recent = [], time.time(), []
+    log, t0, recent, moved = [], time.time(), [], []
     for step in range(steps):
-        loss = likelihood(net, *tensors(batch(seed, step, size), dev))
+        data = tensors(batch(seed, step, size), dev)
+        if fix == "split" and step % 500 == 0 and 1000 <= step <= steps // 2:
+            moved.append((step, split(net, opt, data[-1])))
+        loss = likelihood(net, *data)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
@@ -175,7 +203,7 @@ def train(keep: str, seed: int, steps: int, size: int, lr: float) -> tuple[Net, 
             print(keep, seed, *log[-1], flush=True)
             if not math.isfinite(log[-1][1]):
                 raise RuntimeError("loss is not finite")
-    return net.eval(), {"log": log, "seconds": round(time.time() - t0, 1), "params": sum(p.numel() for p in net.parameters())}
+    return net.eval(), {"log": log, "moved": moved, "seconds": round(time.time() - t0, 1), "params": sum(p.numel() for p in net.parameters())}
 
 
 @torch.no_grad()
@@ -211,8 +239,8 @@ def imagine(net: Net, it: U.Items, rng, draws: int, likeliest: bool = False) -> 
 
 
 def spread_codes(net: Net, it: U.Items, draws: int, dev) -> Tensor:
-    p = net.codes(torch.as_tensor(it.ex, dtype=torch.long, device=dev).flatten(0, 1)).view(len(it), S, CODES)
-    return p[None, :, None].expand(draws, len(it), U.C, S, CODES).reshape(-1, S, CODES)
+    p = net.codes(torch.as_tensor(it.ex, dtype=torch.long, device=dev).flatten(0, 1)).view(len(it), S, net.n_codes)
+    return p[None, :, None].expand(draws, len(it), U.C, S, net.n_codes).reshape(-1, S, net.n_codes)
 
 
 def percent(score: np.ndarray, eu: np.ndarray, keep: np.ndarray) -> float | None:
@@ -222,14 +250,15 @@ def percent(score: np.ndarray, eu: np.ndarray, keep: np.ndarray) -> float | None
 
 
 @torch.no_grad()
-def evaluate(net: Net, seed: int, split: str, n: int, draws: int, lengths=U.LENGTHS) -> dict:
+def evaluate(net: Net, seed: int, split: str, n: int, draws: int, lengths=U.LENGTHS, choices: bool = True) -> dict:
     dev, res = net.first.device, {"likelihood": {}, "choices": {}}
     for length in lengths[1:3]:  # 8: trained length, 16: not
         x = trajectories(np.random.default_rng([U.EVAL_SEEDS[split], 5, length]), SCORED, length, np.resize(U.EXAMPLES, SCORED))
         res["likelihood"][length] = {
             "network": round(float(np.mean([likelihood(net, *tensors([v[i:i + 2000] for v in x], dev)).item() for i in range(0, SCORED, 2000)])), 4),
             "best_without_memory": round(exact_likelihood(*x, False), 4), "best_with_memory": round(exact_likelihood(*x, True), 4)}
-    for length in lengths:
+    print(net.keep, seed, res["likelihood"], flush=True)
+    for length in lengths if choices else ():
         for examples in U.EXAMPLES:
             it, eu = U.make_items(U.EVAL_SEEDS[split], n, length, examples)
             rng, parts, size = np.random.default_rng([seed, length, examples]), [], 8
@@ -272,24 +301,28 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--draws", type=int, default=64)
     ap.add_argument("--split", choices=U.EVAL_SEEDS, default="val")
+    ap.add_argument("--fix", choices=FIXES, default="plain")
+    ap.add_argument("--no-choices", action="store_true", help="score the likelihood only")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
+    if a.fix != "plain" and a.keep != "commit":
+        ap.error("--fix is for commit only")
     a.out.mkdir(parents=True, exist_ok=True)
     if a.keep == "references":
         return write_json(a.out / "references.json", references(a.split, a.n, a.draws))
-    out = a.out / f"{a.keep}-s{a.seed}"
+    out = a.out / f"{a.keep}{'' if a.fix == 'plain' else '-' + a.fix}-s{a.seed}"
     out.mkdir(exist_ok=True)
     if (out / "result.json").exists():
         return
     if (out / "model.pt").exists():  # training finished, evaluation did not
-        net, info = Net(a.keep), json.loads((out / "train.json").read_text())
+        net, info = Net(a.keep, codes=MORE if a.fix == "more" else CODES), json.loads((out / "train.json").read_text())
         net.load_state_dict(torch.load(out / "model.pt", weights_only=True, map_location="cpu")); net.eval()
     else:
-        net, info = train(a.keep, a.seed, a.steps, a.batch, a.lr)
+        net, info = train(a.keep, a.seed, a.steps, a.batch, a.lr, a.fix)
         write_json(out / "train.json", info)
         torch.save(net.state_dict(), out / "model.tmp"); os.replace(out / "model.tmp", out / "model.pt")
     cfg = {k: v for k, v in vars(a).items() if k != "out"}
-    write_json(out / "result.json", {"config": cfg, **info, **evaluate(net, a.seed, a.split, a.n, a.draws)})
+    write_json(out / "result.json", {"config": cfg, **info, **evaluate(net, a.seed, a.split, a.n, a.draws, choices=not a.no_choices)})
 
 
 if __name__ == "__main__":

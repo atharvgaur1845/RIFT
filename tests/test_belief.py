@@ -1,3 +1,6 @@
+import json
+from functools import partial
+
 import numpy as np
 import pytest
 import torch
@@ -97,11 +100,70 @@ def test_training_data_is_seeded_shared_and_true():
 
 @pytest.mark.parametrize("keep", B.KEEPS)
 def test_short_run_saves_and_resumes(keep, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "Net", partial(B.Net, d=16, heads=2, layers=1))  # the full size needs too much memory for a laptop
     monkeypatch.setattr("sys.argv", ["x", "--keep", keep, "--steps", "2", "--batch", "16", "--n", "60", "--draws", "8", "--out", str(tmp_path)])
     monkeypatch.setattr(U, "LENGTHS", (4, 8, 16)); monkeypatch.setattr(U, "EXAMPLES", (4,)); monkeypatch.setattr(B, "SCORED", 2000)
-    monkeypatch.setattr(B, "evaluate", lambda *a, f=B.evaluate: f(*a, lengths=(4, 8, 16)))
+    monkeypatch.setattr(B, "evaluate", lambda *a, f=B.evaluate, **k: f(*a, lengths=(4, 8, 16), **k))
     B.main()
     f = tmp_path / f"{keep}-s0" / "result.json"
     want = f.read_text(); f.unlink()
     B.main()
     assert f.read_text() == want
+
+
+def tensors(n=64, length=6):
+    return B.tensors(data(n, length), "cpu")
+
+
+@torch.no_grad()
+def test_likelihood_follows_its_definition():
+    """One code per symbol, kept for the whole trajectory and summed out."""
+    torch.manual_seed(0)
+    net, (a, b, old, new, sym, write, ex) = B.Net("commit", d=16, heads=2, layers=1, codes=20), tensors()
+    logp, prior, total = net.table(), net.codes(ex.flatten(0, 1)).view(len(a), U.S, 20), 0.0
+    for i in range(len(a)):
+        for s in range(U.S):
+            t = (sym[i] == s).nonzero().flatten()
+            total -= (prior[i, s] + logp[:, write[i], a[i, t], b[i, t], old[i, t], new[i, t]].sum(-1)).logsumexp(-1)
+    assert torch.isclose(B.likelihood(net, a, b, old, new, sym, write, ex), total / a.numel(), atol=1e-4)
+
+
+def collapsed():
+    torch.manual_seed(0)
+    net, x = B.Net("commit", d=16, heads=2, layers=1), tensors()
+    with torch.no_grad():
+        net.enc_head.weight.zero_(); net.enc_head.bias.fill_(-20.0); net.enc_head.bias[3] = 0.0
+    opt = torch.optim.AdamW(net.parameters(), 1e-3)
+    B.likelihood(net, *x).backward()
+    return net, opt, x
+
+
+def test_split_without_noise_changes_nothing_and_with_noise_uses_the_spare_codes():
+    net, opt, x = collapsed()
+    before = B.likelihood(net, *x).item()
+    assert B.split(net, opt, x[-1], noise=0.0) > 0
+    assert abs(B.likelihood(net, *x).item() - before) < 1e-4
+    share = net.codes(x[-1].flatten(0, 1)).exp().mean(0)
+    assert share.max() <= 2 / B.CODES + 1e-4
+    net, opt, x = collapsed()
+    old = net.code.weight.detach().clone()
+    moved = B.split(net, opt, x[-1])
+    assert (net.code.weight != old).any(1).sum() == moved and torch.equal(net.code.weight[3], old[3])
+
+
+def test_split_leaves_evenly_used_codes_alone():
+    net, opt, x = collapsed()
+    with torch.no_grad():
+        net.enc_head.bias.zero_()
+    assert B.split(net, opt, x[-1]) == 0
+
+
+@pytest.mark.parametrize("fix", B.FIXES)
+def test_repair_runs_score_the_likelihood_only(fix, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "Net", partial(B.Net, d=16, heads=2, layers=1))  # the full size needs too much memory for a laptop
+    monkeypatch.setattr("sys.argv", ["x", "--keep", "commit", "--fix", fix, "--no-choices", "--steps", "2", "--batch", "16", "--out", str(tmp_path)])
+    monkeypatch.setattr(B, "SCORED", 500)
+    B.main()
+    name = "commit" if fix == "plain" else f"commit-{fix}"
+    r = json.loads((tmp_path / f"{name}-s0" / "result.json").read_text())
+    assert r["choices"] == {} and r["likelihood"].keys() == {"8", "16"}

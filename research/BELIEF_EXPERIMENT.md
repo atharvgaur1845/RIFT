@@ -106,3 +106,26 @@ Several operators share one code, while other codes are never picked.
 "In use" means picked at least 5% of the time for some operator, given four examples. A shared code gives the right result only 36-73% of the time. Every operator with a code of its own is predicted almost perfectly (1.00), and the examples select its code reliably.
 
 So the design can represent the rules and has room for all of them; the optimisation stopped in a poor solution. This is the familiar problem of unused codes in discrete latent models. Any fix must be fixed in writing before the rerun, and the same learning check and decision table apply.
+
+# Repairing `commit` (plan written 2026-12-28, before any run)
+
+**Aim.** Find a training fix that gives `commit` a fair trial. The likelihood objective, the training distribution and the evaluation are unchanged.
+
+| Run | Change |
+|---|---|
+| `plain` | None: 16 codes (control) |
+| `more` | 64 codes, so operators are less likely to start on the same one |
+| `split` | 16 codes. Every 500 steps from step 1,000 to halfway, each unused code (picked less than a tenth of an even share) becomes a slightly perturbed copy of the most used code, if that one has more than twice an even share |
+
+Neither fix is new: spare codes and restarting unused ones are common practice for discrete latent models. Neither is told the operators or how many there are.
+
+**Short comparison.** 6,000 steps with the learning rate schedule shortened to match; seeds 10, 11, 12, which the final runs do not use. Only the likelihood is computed. Regret is not, so the choice cannot follow the final score.
+
+**Choice, fixed now.** Measure: nats above the limit with memory at 8 statements, worst of three seeds.
+
+1. A fix qualifies at 0.05 or less. (The final check stays at 0.03; these runs are shorter.)
+2. If both qualify, the lower worst seed wins; within 0.005 of each other, `split` wins, being cheaper.
+3. If neither qualifies, there is no full rerun, and the codes are inspected again.
+4. If `plain` also qualifies, the failure depends on the seed or the schedule, and that is reported before going on.
+
+**Then** the winner runs for 20,000 steps with seeds 0, 1, 2, and the original decision table applies unchanged. `memory` and `none` are not rerun. `commit` will then have had one round of tuning that `memory` did not have; this must be stated with the result.
