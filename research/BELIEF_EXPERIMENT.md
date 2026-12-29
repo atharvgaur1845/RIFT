@@ -177,3 +177,38 @@ Explainable rollouts at 32: `commit` 99.9% in every seed; `memory` 80 / 56 / 65%
 ## Comparison of repairs, completed (job 520659)
 
 Gap at 8 statements, seeds 10 / 11 / 12: `plain` 0.086 / 0.086 / 0.209; `more` 0.086 / 0.086 / 0.087; `split` 0.0003 / 0.0008 / 0.0006. Extra codes did not help: with 64 codes, `sub`, `rsub` and `absdiff` still shared one in every seed. The choice of `split` stands.
+
+# Why does `memory` fall short at 32? (plan written 2026-12-29, before any run)
+
+Two readings are open: unfinished learning, or drift past the training length.
+
+## Check 1: error by earlier uses of the symbol (saved `memory` models, no training)
+
+`memory` keeps one vector per symbol, changes it only when that symbol is used, and never sees the step number. So length can only matter through the number of earlier uses. In training there were at most 7; at 32 statements the average symbol is used 8 times.
+
+On 4,000 true trajectories of 32 statements with one example, at every step:
+
+- **error:** KL divergence from the exact forecast, given everything seen so far, to the network's;
+- **leak:** probability the network gives to values that no remaining rule allows. One such draw makes a rollout unexplainable.
+
+Main number: mean error at 8-15 earlier uses divided by mean error at 1-3.
+
+| Ratio | Reading |
+|---|---|
+| 2 or more in every seed | Drift: the belief gets worse beyond the training length |
+| 1 or less in every seed | No drift: small errors made at every step add up |
+| Anything else | Mixed |
+
+Uses 4-7 are reported separately: they occur in training, but rarely. The repaired `commit` is measured the same way as a control and should be near zero throughout.
+
+## Check 2: three times the training
+
+`memory`, seeds 0, 1, 2, 60,000 steps instead of 20,000, learning rate schedule stretched to match, nothing else changed. Compared with the repaired `commit` (20,000 steps) on the same items, one example.
+
+| Result | Reading and next step |
+|---|---|
+| At most 10 points behind `commit` in every seed at 16 and 32, and at most half of `none` | Ordinary training is enough. This line ends |
+| At least 10 points behind in every seed at 32 | More training does not close the gap. Repeat with five seeds, then compare with known methods |
+| Anything else | Unresolved. Reported as it is; training is not extended again |
+
+`memory` then has three times the steps of `commit`. That favours `memory`, which is the right direction for a test of whether ordinary training is enough.
