@@ -212,3 +212,17 @@ Uses 4-7 are reported separately: they occur in training, but rarely. The repair
 | Anything else | Unresolved. Reported as it is; training is not extended again |
 
 `memory` then has three times the steps of `commit`. That favours `memory`, which is the right direction for a test of whether ordinary training is enough.
+
+## Result of check 1 (job 521424): no drift
+
+| `memory` | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| Mean error, 1-3 earlier uses | 0.015 | 0.062 | 0.038 |
+| Mean error, 8-15 earlier uses | 0.009 | 0.029 | 0.021 |
+| Ratio | 0.61 | 0.46 | 0.55 |
+| Explainable rollouts implied by the leaks, one per step | 81% | 59% | 65% |
+| Explainable rollouts measured before | 80% | 56% | 65% |
+
+The ratio is below 1 in every seed, so by the table above there is no drift: small errors at every step add up. The leaks at single steps, 0.5-3.5%, account for almost all of the unexplainable rollouts at 32 statements. `commit` is near zero throughout, as expected of the control.
+
+One caution: later uses are easier, because fewer rules remain possible. A falling error therefore shows that the network does not break down beyond its training length, not that its updates get better. Uses of 16 or more are too few (21 steps) to say anything.
