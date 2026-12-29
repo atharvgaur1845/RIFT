@@ -142,3 +142,38 @@ Nats above the limit with memory at 8 statements, after 6,000 steps:
 The three `more` runs were still training. They cannot change the choice: `split` is within 0.001 of the limit, so `more` cannot be better by more than 0.005, and rule 2 gives near-ties to `split`. No regret was computed in these runs.
 
 The full rerun (`scripts/slurm/commit_split_cpu.sbatch`) uses 20,000 steps and seeds 0, 1, 2, with restarts allowed up to step 10,000. The original decision table applies unchanged.
+
+# Full rerun of `commit` with `split` (job 520920, 2026-12-29, seeds 0, 1, 2, validation)
+
+All three seeds finished. Files: `experiments/results/belief/commit-split-s*`; comparison of repairs: `experiments/results/belief-fix`. Test split unopened.
+
+**Verdict by the original table: still unresolved, now with all three networks trained.** At 16 statements `memory` meets the first row. At 32 it is within 10 points of `commit` in one seed and more than 10 points worse in two, so neither the first nor the second row holds.
+
+| One example | Seed 0 | Seed 1 | Seed 2 | Exact, 64 rollouts |
+|---|---|---|---|---|
+| Likelihood gap at 8: `memory` | 0.010 | 0.023 | 0.016 | |
+| Likelihood gap at 8: `commit` | 0.0000 | 0.0001 | 0.0001 | |
+| Regret at 16: `memory` | 7.3 | 10.4 | 10.3 | 2.9 |
+| Regret at 16: `commit` | 3.0 | 3.0 | 2.5 | 2.9 |
+| Regret at 32: `memory` | 11.9 | 22.1 | 21.3 | 4.6 |
+| Regret at 32: `commit` | 5.1 | 4.5 | 5.2 | 4.6 |
+| Difference at 32 | 6.8 | 17.6 | 16.1 | |
+
+Explainable rollouts at 32: `commit` 99.9% in every seed; `memory` 80 / 56 / 65%.
+
+## What this supports
+
+1. **A repaired `commit` matches exact reasoning** up to sampling noise, at two and four times the longest training length. Every operator has a code of its own in all three seeds.
+2. **`commit` has lower regret than `memory` in every seed at 16 and 32 statements.** The size of the advantage varies between seeds, and three seeds are few.
+3. **Drawing matters for `commit` too.** Taking the likeliest code and value gives 44-48% at 16 and 59-64% at 32.
+
+## Limits of the comparison
+
+- `commit` had one round of tuning; `memory` had none.
+- `commit` is given the true structure of this world: each symbol has one fixed meaning. Its success here says nothing about worlds where that is false.
+- `memory` is trained by the criterion but is 0.010-0.023 nats above its limit, against 0.0001 for `commit`. Its worse regret may come from unfinished learning, from drift past the training length, or from both. The seed with the smallest gap also has the smallest regret at 32.
+- `split` is a standard kind of repair, not a contribution.
+
+## Comparison of repairs, completed (job 520659)
+
+Gap at 8 statements, seeds 10 / 11 / 12: `plain` 0.086 / 0.086 / 0.209; `more` 0.086 / 0.086 / 0.087; `split` 0.0003 / 0.0008 / 0.0006. Extra codes did not help: with 64 codes, `sub`, `rsub` and `absdiff` still shared one in every seed. The choice of `split` stands.
