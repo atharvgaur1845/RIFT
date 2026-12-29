@@ -1,5 +1,7 @@
 # Plan V3: does the model know when to check? (2026-12-29)
 
+> **Parked on 2026-12-29.** See `DOSSIERS.md` for the current direction.
+
 A plan. Nothing here has been measured. It follows a literature search of one day (dozens of searches; notes in `notes_2026-12-29/`), which is not a systematic review. Most papers were read in part. The gates below are fixed before any measurement.
 
 ## The question
